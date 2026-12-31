@@ -87,7 +87,7 @@ struct AppOffloadView: View {
         .confirmationDialog("Offload \(app.name)?", isPresented: $confirmOffload, titleVisibility: .visible) {
             SwiftUI.Button("Back Up and Offload", role: .destructive) { consoleAction = .offload }
             SwiftUI.Button("Cancel", role: .cancel) { }
-        } message: { Text("Keep LocalDevVPN connected. SideDock will back up the app before removing it.") }
+        } message: { Text("Keep the local tunnel connected. SideDock will back up the app before removing it.") }
         .confirmationDialog("App offloaded. Get its IPA for LiveContainer?", isPresented: $offerLiveContainer, titleVisibility: .visible) {
             SwiftUI.Button("Get IPA for LiveContainer") { prepareIPA() }
             SwiftUI.Button("Not Now", role: .cancel) { }

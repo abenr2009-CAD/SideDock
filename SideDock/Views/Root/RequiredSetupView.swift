@@ -156,8 +156,7 @@ final class SetupStatus {
     func verifyPairing() async {
         await refresh(reportConnectionErrors: true)
         if !pairingVerified, message == nil {
-            let action = LocalVPNService.shared.externalInstalled ? "Connect LocalDevVPN" : "Get LocalDevVPN"
-            message = "Choose \(action), return here, then choose Verify This iPhone."
+            message = "Connect to Wi-Fi, turn on the SideStore tunnel in WireGuard, return here, then choose Verify This iPhone."
         }
     }
 }
@@ -342,17 +341,22 @@ struct RequiredSetupView: View {
         onboardingPage(
             symbol: "network.badge.shield.half.filled",
             title: "Connect to this iPhone",
-            message: "Connect LocalDevVPN before verifying or installing apps. Disconnect it in LocalDevVPN when you finish."
+            message: "Get WireGuard and the tunnel file. In WireGuard tap +, choose Create from file or archive, pick SideStore.conf and turn it on. It only connects this iPhone to itself, so you can leave it on."
         ) {
-                SwiftUI.Button {
-                    let vpn = LocalVPNService.shared
-                    UIApplication.shared.open(vpn.externalInstalled ? LocalVPNService.externalURL : LocalVPNService.externalStoreURL)
-                } label: {
-                    Label(LocalVPNService.shared.externalInstalled ? "Connect LocalDevVPN" : "Get LocalDevVPN", systemImage: "arrow.up.forward.app")
+                Link(destination: LocalVPNService.wireGuardStoreURL) {
+                    Label("Get WireGuard", systemImage: "1.circle")
                 }
                 .secondaryActionStyle()
-                .tint(.sideDockAccent)
-                .disabled(status.isBusy)
+                Link(destination: LocalVPNService.wireGuardTunnelURL) {
+                    Label("Download the Tunnel File", systemImage: "2.circle")
+                }
+                .secondaryActionStyle()
+                if LocalVPNService.shared.externalInstalled {
+                    Link(destination: LocalVPNService.externalURL) {
+                        Label("Use LocalDevVPN Instead", systemImage: "arrow.up.forward.app")
+                    }
+                    .secondaryActionStyle()
+                }
                 Label(LocalVPNService.shared.externalTunnelConnected ? "Local Tunnel Connected" : "Connect Before Verifying",
                     systemImage: LocalVPNService.shared.externalTunnelConnected ? "checkmark.circle.fill" : "network.slash")
                     .foregroundStyle(.secondary)
@@ -378,33 +382,25 @@ struct RequiredSetupView: View {
         onboardingPage(
             symbol: "clock.arrow.circlepath",
             title: "Refresh every day",
-            message: "Optional. A shortcut can refresh your apps on a schedule. Its “Refresh SideKick Apps” step shows as not found when you add it; that’s expected and takes a minute to fix."
+            message: "Optional. An automation in Apple’s Shortcuts app can refresh your apps each day. SideDock can’t create it for you, but it only takes a minute."
         ) {
-            Link(destination: RefreshShortcut.downloadURL) {
-                Label("Get the Shortcut", systemImage: "1.circle")
-            }
-            .secondaryActionStyle()
-            NavigationLink { ShortcutRepairGuideView() } label: {
-                Label("Fix the SideDock Step", systemImage: "2.circle")
-            }
-            .secondaryActionStyle()
             NavigationLink { DailyRefreshAutomationGuideView() } label: {
-                Label("Schedule It Daily", systemImage: "3.circle")
+                Label("Schedule It Daily", systemImage: "calendar.badge.clock")
             }
             .secondaryActionStyle()
-            Toggle("I’ve Added the Shortcut", isOn: $refreshShortcutAdded)
+            Toggle("I’ve Added the Automation", isOn: $refreshShortcutAdded)
         }
     }
 
     private var shortcutTestPage: some View {
         onboardingPage(
             symbol: "checkmark.seal",
-            title: "Test the shortcut",
-            message: "Run it once to check the repaired SideDock step works. It connects LocalDevVPN, refreshes, then disconnects. Come back here when it finishes."
+            title: "Test the refresh",
+            message: "Install an app first. Then open Shortcuts, find SideDock and tap “Refresh SideDock Apps”. Come back here to see the result."
         ) {
             ShortcutTestPanel()
                 .secondaryActionStyle()
-            Text("Skipped the shortcut? Finish setup; you can test it later in Settings → App Refresh.")
+            Text("Not ready yet? Finish setup; you can test it later in Settings → App Refresh.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

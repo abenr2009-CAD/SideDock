@@ -38,15 +38,17 @@ struct LocalConnectionSettingsView: View {
                 }
 
                 SwiftUI.Button {
-                    UIApplication.shared.open(vpn.externalInstalled ? LocalVPNService.externalURL : LocalVPNService.externalStoreURL)
+                    UIApplication.shared.open(vpn.externalInstalled ? LocalVPNService.externalURL : LocalVPNService.wireGuardStoreURL)
                 } label: {
                     ChecklistRow(
-                        title: "LocalDevVPN",
-                        detail: vpn.externalTunnelConnected ? "Connected" : (vpn.externalInstalled ? "Tap to connect" : "Tap to get from the App Store"),
+                        title: "Local Tunnel",
+                        detail: vpn.externalTunnelConnected ? "Connected" : (vpn.externalInstalled ? "Tap to connect LocalDevVPN" : "Turn it on in WireGuard, or tap to get WireGuard"),
                         isDone: vpn.externalTunnelConnected
                     )
                 }
                 .disabled(isWorking || vpn.isBusy)
+
+                Link("Download the WireGuard Tunnel File", destination: LocalVPNService.wireGuardTunnelURL)
 
                 ChecklistRow(
                     title: "iPhone Verified",
@@ -57,7 +59,7 @@ struct LocalConnectionSettingsView: View {
             } header: {
                 Text("Setup")
             } footer: {
-                Text("Disconnect LocalDevVPN in its own app when you’re done.")
+                Text("In WireGuard, tap + and choose Create from file or archive to add the tunnel file. You can leave the tunnel on.")
             }
 
             Section {
@@ -72,10 +74,11 @@ struct LocalConnectionSettingsView: View {
             Section {
                 DisclosureGroup("Details") {
                     LabeledContent("Status", value: vpn.statusLabel)
+                    Link("WireGuard Tunnel File Instructions", destination: URL(string: "https://docs.sidestore.io/docs/installation/prerequisites")!)
                     Link("LocalDevVPN Source & Credits", destination: URL(string: "https://github.com/seomin0610/LocalDevVPN")!)
                 }
             } footer: {
-                Text("LocalDevVPN is made by Stossy11, Magesh K and the SideStore Team.")
+                Text("The WireGuard tunnel file is made by the SideStore Team. LocalDevVPN is made by Stossy11, Magesh K and the SideStore Team.")
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -119,7 +122,7 @@ struct LocalConnectionSettingsView: View {
             }
             lastVerification = .now
             pairingVerified = true
-            message = "This iPhone is reachable. LocalDevVPN stays connected."
+            message = "This iPhone is reachable. The local tunnel stays connected."
         } catch { message = error.localizedDescription }
         showingMessage = true
     }
@@ -161,15 +164,15 @@ private struct LocalConnectionHelpView: View {
         List {
             Section {
                 Label("Free Apple Accounts", systemImage: "person.crop.circle")
-                Text("Use the standard SideDock IPA and LocalDevVPN from the App Store. Connect LocalDevVPN before installing, refreshing or enabling JIT. SideDock cannot control or disconnect another app’s tunnel.")
-            } header: { Text("LocalDevVPN") }
+                Text("WireGuard is free on the App Store and works with a free Apple Account. Turn on its SideStore tunnel before installing, refreshing or enabling JIT. SideDock can’t turn another app’s tunnel on or off.")
+            } header: { Text("WireGuard") }
             Section {
-                Label("Connect LocalDevVPN", systemImage: "arrow.up.forward.app")
-                Text("Connect LocalDevVPN before checking the pairing file. The tunnel is managed in LocalDevVPN and doesn’t need VPN permission in SideDock.")
+                Label("Use Wi-Fi", systemImage: "arrow.up.forward.app")
+                Text("The tunnel only connects this iPhone to itself, and SideDock answers it while it is working. Your internet traffic doesn’t go through it. Installing and refreshing need Wi-Fi. LocalDevVPN still works if you already have it, but it has left the App Store.")
             } header: { Text("Local Connection") }
             Section {
-                Label("Automatic disconnection", systemImage: "clock.badge.checkmark")
-                Text("SideDock shares one connection across overlapping operations. LocalDevVPN stays connected until you turn it off in that app. iOS may suspend background work, so a scheduled refresh can fail and retry later.")
+                Label("Leaving it on", systemImage: "clock.badge.checkmark")
+                Text("SideDock shares one connection across overlapping operations. The tunnel stays on until you turn it off in WireGuard, and leaving it on lets the daily refresh work. iOS may suspend background work, so a scheduled refresh can fail and retry later.")
             } header: { Text("Operation Lifetime") }
         }
         .navigationTitle("How Connections Work")

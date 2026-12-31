@@ -87,32 +87,22 @@ struct RefreshSettingsView: View {
             }
 
             Section {
-                Link(destination: RefreshShortcut.downloadURL) {
-                    Label("Get the Shortcut", systemImage: "1.circle")
-                }
-                .fullWidthListSeparators()
-                NavigationLink {
-                    ShortcutRepairGuideView()
-                } label: {
-                    Label("Fix the SideDock Step", systemImage: "2.circle")
-                }
-                .fullWidthListSeparators()
                 NavigationLink {
                     DailyRefreshAutomationGuideView()
                 } label: {
-                    Label("Schedule It Daily", systemImage: "3.circle")
+                    Label("Schedule It Daily", systemImage: "calendar.badge.clock")
                 }
                 .fullWidthListSeparators()
                 Link(destination: RefreshShortcut.shortcutsURL) {
                     Label("Open Shortcuts", systemImage: "arrow.up.forward.app")
                 }
                 .fullWidthListSeparators()
-                Toggle("I’ve Added the Shortcut", isOn: $refreshShortcutAdded)
+                Toggle("I’ve Added the Automation", isOn: $refreshShortcutAdded)
                 ShortcutTestPanel()
             } header: {
                 Text("Daily Automation")
             } footer: {
-                Text("Optional. After you add it, the shortcut’s “Refresh SideKick Apps” step shows as not found. That’s expected; step 2 shows how to replace it.")
+                Text("Optional. To test it, tap “Refresh SideDock Apps” under SideDock in Shortcuts, then come back here.")
             }
         }
         .navigationTitle("App Refresh")
@@ -128,15 +118,16 @@ struct DailyRefreshAutomationGuideView: View {
     var body: some View {
         List {
             Section {
-                Text("The shortcut and its daily automation are separate. Adding the shortcut doesn’t schedule it.")
+                Text("Leave the SideStore tunnel on in WireGuard, so it’s ready when the automation runs.")
                 Text("SideDock can’t read or confirm your personal automations. Check the Shortcuts app to see whether you created one.")
                     .foregroundStyle(.secondary)
             }
             Section("Create a Daily Automation") {
                 Label("Open Shortcuts and choose Automation.", systemImage: "1.circle")
                 Label("Create a Time of Day automation and choose Daily.", systemImage: "2.circle")
-                Label("Choose Run Shortcut, then pick your repaired “Refresh SideDock Apps” shortcut.", systemImage: "3.circle")
-                Label("Turn on Run Immediately and turn off Notify When Run, then tap Done.", systemImage: "4.circle")
+                Label("Pick a time when this iPhone is usually on Wi-Fi. Turn on Run Immediately and tap Next.", systemImage: "3.circle")
+                Label("Add SideDock’s “Refresh SideDock Apps” action, then save.", systemImage: "4.circle")
+                Label("Optional: add a second one for later in the day. It only refreshes again if the first didn’t finish.", systemImage: "5.circle")
             }
             Section {
                 Link(destination: RefreshShortcut.shortcutsURL) {
@@ -366,9 +357,9 @@ struct ConnectionSettingsView: View {
                 pairingStatus = "Pairing is set up and SideDock can reach this iPhone. Install and refresh are ready."
             } catch {
                 await vpn.refreshStatus()
-                let recovery = vpn.externalInstalled ? "Connect LocalDevVPN" : "Get LocalDevVPN"
+                let recovery = vpn.externalInstalled ? "Connect LocalDevVPN" : "Set Up WireGuard"
                 pairingRecoveryAction = recovery
-                let instruction = "In Settings → Connection, choose \(recovery), then retry."
+                let instruction = "Connect to Wi-Fi, turn on the local tunnel (see Settings → Connection), then retry."
                 pairingStatus = "Pairing file imported. SideDock couldn’t reach the iPhone yet. \(instruction) Check that this pairing file belongs to your iPhone.\n\n\(error.localizedDescription)"
             }
         } catch {

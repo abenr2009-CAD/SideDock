@@ -14,10 +14,10 @@ This audit follows each SideDock control to the pinned SideStore implementation.
 | Prefer the resigned IPA | `CreateIpaOperation`, `SendAppOperation`, and `InstallAppOperation` read `preferResignedIPA` to choose IPA or bundle installation. |
 | Save resigned apps | `ExportResignedIpaOperation` reads `isExportResignedAppEnabled` and saves a copy in Documents/ResignedApps, replacing the same app's existing export. These user-requested copies are counted in Storage and kept by cleanup. |
 | Disable app limit | `InstalledApp` and `AppManager` read `isAppLimitDisabled`; the setting is disabled when the pinned engine reports neither MacDirtyCow nor sparseRestore support. It cannot bypass Apple limits on unsupported iOS versions. |
-| Local Connection | `LocalVPNService` checks whether LocalDevVPN's 10.7.x tunnel is up and acquires/releases a shared operation connection that verifies the paired iPhone. SideDock ships no VPN extension. |
+| Local Connection | `LocalVPNService` checks whether a 10.7.x tunnel (WireGuard or LocalDevVPN) is up and acquires/releases a shared operation connection that verifies the paired iPhone. SideDock ships no VPN extension. |
 | Pairing-port retry | Minimuxer port discovery reads `isAutoRetryRemotePairingPortEnabled`. |
 | Remote pairing port | Updates `remotePairingPortOverride` and synchronizes the live Minimuxer backend. |
-| Local addresses | LocalDevVPN uses its fixed IPv4 peer/interface. An IPv6 input-acceptance toggle is not shown because this page no longer exposes a custom address editor. |
+| Local addresses | The tunnel uses its fixed IPv4 peer/interface. An IPv6 input-acceptance toggle is not shown because this page no longer exposes a custom address editor. |
 | Import pairing file | `PairingSetupImporter` imports the trust record, `AppBootManager` restarts Minimuxer, and a live UDID probe updates the verified setup state. |
 | On-device Anisette | `AnisetteProvider.fetch` reads `useOnDeviceAnisette` for the next authentication request. |
 | Servers & Server Lists | Uses `AnisetteServersView`, which edits `AnisetteServersManager`'s catalogue, selects servers, syncs a remote source, and imports saved lists. Remote authentication consumes this catalogue. The prior standalone URL fields and unused authentication Offline mode toggle were removed. Catalogue file/offline mode is handled by the working server manager page. |
@@ -38,9 +38,9 @@ Storage now counts the complete app container and any accessible App Group, incl
 
 ## Free-account connection compatibility
 
-The local connection always uses the LocalDevVPN app. Setup, install, refresh, re-sign, JIT and scheduled refresh all use the same connection service, which verifies the paired device before starting Minimuxer. SideDock never controls or stops LocalDevVPN's tunnel.
+The local connection uses WireGuard with SideStore's tunnel file, or LocalDevVPN. For WireGuard, SideDock runs em_proxy while it uses the connection. Setup, install, refresh, re-sign, JIT and scheduled refresh all use the same connection service, which verifies the paired device before starting Minimuxer. SideDock never controls or stops either app's tunnel.
 
-CI packages `SideDock-unsigned.ipa` without a VPN extension or host VPN entitlement requests. The built-in VPN variant was removed; the local connection always uses LocalDevVPN. No paid-account requirement is imposed on ordinary SideDock installs or refreshes.
+CI packages `SideDock-unsigned.ipa` without a VPN extension or host VPN entitlement requests. The built-in VPN variant was removed; the local connection always uses a separate app. No paid-account requirement is imposed on ordinary SideDock installs or refreshes.
 # LiveContainer and storage additions
 
 My Apps → LiveContainer opens the connection manager. Link an actual Applications directory exposed by Files; connections retain bookmarks and support rescan/reconnect/disconnect/forget. Shared App Group access is conditional on a provider exposing it. Guest source settings reuse GitHub tokens/history and participate in normal foreground/background/shortcut update checks, while guest installations remain outside the signing pipeline.

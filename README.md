@@ -8,7 +8,7 @@ It is a personal version of [SideKick](https://github.com/huzaifah1530-bot/SideK
 
 - **SideKick** provides the app's screens, IPA library, GitHub update tracking and build setup. Its full commit history is kept in this repository.
 - **SideStore**, with **minimuxer** and **SideSign**, provides the signing and installation engine.
-- **LocalDevVPN** provides the on-device connection.
+- **WireGuard**, with SideStore's tunnel file and **em_proxy**, provides the on-device connection. **LocalDevVPN** also works.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -16,6 +16,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 - Its own name, app ID (`com.sidedock.app`), link scheme (`sidedock://`) and icon, so both can be installed at once.
 - Teal and silver colours.
+- It works with WireGuard, because LocalDevVPN is no longer on the App Store.
 - It looks for its own updates, and its list of Anisette servers, in this repository.
 - Pushing a version tag publishes a release automatically.
 - **Sign in with GitHub is switched off**, because that used SideKick's own GitHub registration. Personal access tokens still work. To switch it on, register a GitHub App and fill in `GitHubAppConfiguration` in `SideDock/Services/GitHubAccountSession.swift`.
@@ -28,7 +29,7 @@ The app on the [Releases](../../releases) page is **unsigned**. You sign it with
 2. Install it with a sideloading tool such as [iLoader](https://github.com/nab138/iloader) or [Sideloadly](https://sideloadly.io), from a computer with the iPhone plugged in.
 3. On the iPhone, trust your Apple ID in **Settings > General > VPN & Device Management**, and turn on **Developer Mode** in **Settings > Privacy & Security**.
 4. Create a pairing file for the iPhone on the computer. iLoader can export one.
-5. Install **LocalDevVPN** from the App Store.
+5. Install [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) from the App Store and download SideStore's [tunnel file](https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf). In WireGuard, tap **+**, choose **Create from file or archive**, pick the file and turn it on. (LocalDevVPN has left the App Store, but still works if you have it.)
 6. Open SideDock and follow its setup.
 
 Apps signed with a free Apple ID stop opening after 7 days unless they are refreshed. Consider using a separate Apple ID for sideloading.
@@ -44,7 +45,7 @@ To release a new version:
 
 1. Change `MARKETING_VERSION` in `scripts/integrate-sidedock.py`, and the matching check in `Tests/ReleaseManifest/test_integration_patches.py`.
 2. Commit and push.
-3. Tag it, for example `git tag v1.0.1`, then `git push origin v1.0.1`.
+3. Tag it, for example `git tag v1.0.2`, then `git push origin v1.0.2`.
 
 ## Where things are
 
@@ -68,7 +69,9 @@ SideStore and minimuxer are licensed under the [GNU AGPL v3](LICENSE), so SideDo
 
 iOS doesn't let an app create an automation for you, so this is set up once on the iPhone.
 
-1. In SideDock, open **Settings > App Refresh** and add the shortcut. It is SideKick's, so it is named **Refresh SideKick Apps**. Keep that name.
-2. Follow **Fix the SideDock Step** to swap its one missing step for SideDock's own.
-3. Tap **Run Shortcut to Test**.
-4. In Apple's Shortcuts app, open **Automation**, add a **Time of Day** automation that repeats **Daily**, choose **Run Immediately**, and select the shortcut.
+1. Leave the SideStore tunnel on in WireGuard.
+2. In Apple's Shortcuts app, open **Automation** and add a **Time of Day** automation that repeats **Daily**. Pick a time when the iPhone is usually on Wi-Fi, and choose **Run Immediately**.
+3. Add SideDock's **Refresh SideDock Apps** action and save.
+4. To test it, tap **Refresh SideDock Apps** under SideDock in Shortcuts. The result appears in SideDock under **Settings > App Refresh**.
+
+iOS decides how long apps may work in the background, so a refresh can sometimes fail. SideDock sends a reminder if apps are not refreshed. A second automation later in the day acts as a retry.

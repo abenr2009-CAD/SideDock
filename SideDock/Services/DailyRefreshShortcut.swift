@@ -8,11 +8,12 @@ struct RefreshManagedAppsIntent: AppIntent {
     )
     static let openAppWhenRun = false
 
-    /// Never throws. A thrown error stops the whole shortcut, so the automation's next step
-    /// ("turn off VPN") would never run and the VPN would stay on. Failures are reported
+    /// Never throws. A thrown error stops the whole shortcut, so any steps after this one, such as
+    /// turning a VPN off, would never run. Failures are reported
     /// through a notification and the returned text instead.
     func perform() async throws -> some ReturnsValue<String> {
         let result = await DailyRefreshAutomation.run()
+        UserDefaults.standard.set(result.outcome.rawValue, forKey: RefreshShortcut.lastOutcomeKey)
         let status = "outcome=\(result.outcome.rawValue); succeeded=\(result.succeeded); attempted=\(result.attempted)"
         return .result(value: status)
     }
@@ -54,7 +55,8 @@ private enum DailyRefreshAutomation {
     private static let lastSuccessfulRunKey = "sidedock.automation.last-successful-refresh"
 
     static func run() async -> (outcome: RefreshShortcutOutcome, succeeded: Int, attempted: Int) {
-        UserDefaults.standard.set(Date.now, forKey: "sidedock.automation.last-attempt")
+        UserDefaults.standard.removeObject(forKey: RefreshShortcut.lastOutcomeKey)
+        UserDefaults.standard.set(Date.now, forKey: RefreshShortcut.lastAttemptKey)
         await DailyRefreshReminderScheduler.update()
         do {
             try SideDockDataDirectory.prepareBeforeDatabaseStart()

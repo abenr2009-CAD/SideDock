@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-20T13:03:31Z",
+  "updatedAt": "2026-12-31T20:20:00Z",
   "recommended": "jkcoxson-mac",
   "servers": [
     {
@@ -8,8 +8,8 @@
       "name": "SideStore New (Mac Anisette)",
       "url": "https://new.ani.sidestore.io",
       "headers": {
-        "X-Mme-Client-Info": "<MacBookPro13,3> <Mac OS X;10.12.6;16G29> <com.apple.AuthKit/1 (com.apple.akd/1.0)>",
-        "User-Agent": "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
+        "X-Mme-Client-Info": "<MacBookPro17,1> <Mac OS X;27.2.1;26B131> <com.apple.AuthKit/1 (com.apple.akd/1.0)>",
+        "User-Agent": "akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0"
       }
     },
     {
@@ -17,8 +17,8 @@
       "name": "Mac Anisette",
       "url": "https://mac-ani.jkcoxson.com",
       "headers": {
-        "X-Mme-Client-Info": "<MacBookPro13,3> <Mac OS X;10.12.6;16G29> <com.apple.AuthKit/1 (com.apple.akd/1.0)>",
-        "User-Agent": "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
+        "X-Mme-Client-Info": "<MacBookPro17,1> <Mac OS X;27.2.1;26B131> <com.apple.AuthKit/1 (com.apple.akd/1.0)>",
+        "User-Agent": "akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0"
       }
     },
     {

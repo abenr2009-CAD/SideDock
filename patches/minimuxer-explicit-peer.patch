@@ -1,4 +1,4 @@
-Inspired by striker91n/SideKick commit 944b58eed152c9a7dfd12d94cc2c814e9a7452dc.
+Inspired by striker91n/SideDock commit 944b58eed152c9a7dfd12d94cc2c814e9a7452dc.
 Preserve strict explicit-peer selection and snapshot reachability inside the actor.
 
 --- a/Sources/Services/NetworkObserverService.swift

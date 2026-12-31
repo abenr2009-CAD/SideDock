@@ -9,21 +9,21 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class StorageFileManagementTests(unittest.TestCase):
     def test_only_important_files_prompt_and_library_deletion_updates_records(self):
-        view = (ROOT / 'SideKick/Views/Settings/StorageFilesView.swift').read_text(encoding='utf-8')
+        view = (ROOT / 'SideDock/Views/Settings/StorageFilesView.swift').read_text(encoding='utf-8')
         self.assertIn('if review.warning != nil { confirming = true }', view)
         self.assertIn('else { Task { await remove(confirmed: false) } }', view)
-        runtime = (ROOT / 'SideKick/Services/ManagedStorageFiles.swift').read_text(encoding='utf-8')
+        runtime = (ROOT / 'SideDock/Services/ManagedStorageFiles.swift').read_text(encoding='utf-8')
         self.assertIn('latest.warning == review.warning', runtime)
         self.assertIn('try await IPAImportStore.shared.delete(app)', runtime)
         self.assertIn('beginStorageRemoval()', runtime)
-        directory = (ROOT / 'SideKick/Services/SideKickDataDirectory.swift').read_text(encoding='utf-8')
+        directory = (ROOT / 'SideDock/Services/SideDockDataDirectory.swift').read_text(encoding='utf-8')
         self.assertLess(directory.index('if let cachedURL'), directory.index('DeferredStorageRemoval.applyBeforeDatabaseStart()'))
 
     @unittest.skipUnless(shutil.which('swiftc'), 'Deferred deletion filesystem behavior requires Swift')
     def test_queued_deletion_stays_in_owned_roots_and_does_not_follow_links(self):
-        runtime = (ROOT / 'SideKick/Services/ManagedStorageFiles.swift').read_text(encoding='utf-8')
+        runtime = (ROOT / 'SideDock/Services/ManagedStorageFiles.swift').read_text(encoding='utf-8')
         deferred = runtime[runtime.index('enum DeferredStorageRemoval {'):runtime.index('@MainActor\nenum ManagedStorageFiles')]
-        cleanup = (ROOT / 'SideKick/Services/SideKickStorageCleanup.swift').read_text(encoding='utf-8')
+        cleanup = (ROOT / 'SideDock/Services/SideDockStorageCleanup.swift').read_text(encoding='utf-8')
         owned = cleanup[cleanup.index('enum OwnedStoragePath {'):cleanup.index('struct StorageRemovalPolicy')]
         fixture = '''import Foundation
 enum StorageCleanupError: Error { case unsafePath }
@@ -52,7 +52,7 @@ DEFERRED
     }
 }
 '''.replace('OWNED', owned).replace('DEFERRED', deferred)
-        with tempfile.TemporaryDirectory(prefix='sidekick-storage-test-') as directory:
+        with tempfile.TemporaryDirectory(prefix='sidedock-storage-test-') as directory:
             path = Path(directory)
             source = path / 'Deferred.swift'
             source.write_text(fixture, encoding='utf-8')

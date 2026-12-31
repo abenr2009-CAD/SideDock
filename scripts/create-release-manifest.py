@@ -18,10 +18,10 @@ ROOT = Path(__file__).resolve().parent.parent
 ARTIFACTS = ROOT / "artifacts"
 BUILD_CONFIG = ROOT / "Vendor/SideStore/Build.xcconfig"
 IPA_PATHS = {
-    "standard": ARTIFACTS / "SideKick-unsigned.ipa",
+    "standard": ARTIFACTS / "SideDock-unsigned.ipa",
 }
-SOURCE_PATH = ARTIFACTS / "SideKick-corresponding-source.tar.gz"
-MANIFEST_PATH = ARTIFACTS / "SideKick-release-manifest.json"
+SOURCE_PATH = ARTIFACTS / "SideDock-corresponding-source.tar.gz"
+MANIFEST_PATH = ARTIFACTS / "SideDock-release-manifest.json"
 
 
 def fail(message: str) -> NoReturn:

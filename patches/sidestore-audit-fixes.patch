@@ -1664,9 +1664,9 @@ index 375d625..550daff 100644
 -Install cocoapods if required using: `brew install cocoapods`  
 -Now using commandline on the repository workspace root, perform Pod-Install using: `pod install` command to install the cocoapod dependencies.  
 -After this you can do regular builds within Xcode.
-+If you are contributing to SideKick from its root repository, follow the root
++If you are contributing to SideDock from its root repository, follow the root
 +project's [build instructions](../../README.md#build) and
-+[iOS build workflow](../../.github/workflows/ios-build.yml). SideKick integrates
++[iOS build workflow](../../.github/workflows/ios-build.yml). SideDock integrates
 +this vendored SideStore checkout with patches and builds the integrated target;
 +that workflow is different from building upstream SideStore by itself.
  
@@ -1735,7 +1735,7 @@ index f8d8440..99023c8 100644
 +//   - $(MAIN_BUNDLE_IDENTIFIER).SideBackup (backup helper)
 +//   - $(MAIN_BUNDLE_IDENTIFIER).AltWidget (widget extension)
 +// Check the target PRODUCT_BUNDLE_IDENTIFIER settings before registering IDs.
-+// SideKick integration uses its root patch/build workflow instead of this sample.
++// SideDock integration uses its root patch/build workflow instead of this sample.
  // Uncomment the folowing and customize it to set the override:
  //ORG_IDENTIFIER = com.myuniquename
  
@@ -4552,7 +4552,7 @@ index 529992c..f97336a 100644
 +        guard let logFileHandle = createLogFileHandle() else { return nil }
          let fileOutputStream = FileOutputStream(
              fileHandle: logFileHandle,
-             maximumBytes: SideKickLogStorage.maximumActiveBytes,
+             maximumBytes: SideDockLogStorage.maximumActiveBytes,
 @@ -53,12 +61,13 @@ class ConsoleLog {
                  return FileManager.default.fileExists(atPath: self.logFileURL.path)
              }
@@ -4572,7 +4572,7 @@ index 529992c..f97336a 100644
 @@ -102,17 +111,27 @@ class ConsoleLog {
          let url = logFileURL
          let parentDir = url.deletingLastPathComponent()
-         SideKickLogStorage.prune(excluding: url)
+         SideDockLogStorage.prune(excluding: url)
 -        if !FileManager.default.fileExists(atPath: parentDir.path) {
 -            try? FileManager.default.createDirectory(at: parentDir, withIntermediateDirectories: true, attributes: nil)
 +        do {

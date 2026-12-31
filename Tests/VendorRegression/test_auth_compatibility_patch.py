@@ -14,19 +14,19 @@ VENDOR = ROOT / 'Vendor/SideStore/Dependencies/SideSign'
 class AuthCompatibilityPatchTests(unittest.TestCase):
     def test_sidestore_passes_frozen_remote_identity_to_resync(self):
         vendor = ROOT / 'Vendor/SideStore'
-        with tempfile.TemporaryDirectory(prefix='sidekick-resync-wiring-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='sidedock-resync-wiring-') as tmp:
             target = Path(tmp)
             archive = subprocess.check_output(['git', '-C', str(vendor), 'archive', 'HEAD'])
             with tarfile.open(fileobj=io.BytesIO(archive)) as files:
                 files.extractall(target, filter='data')
-            for name in ('sidestore-sidekick.patch', 'sidestore-certificate-error-classification.patch',
+            for name in ('sidestore-sidedock.patch', 'sidestore-certificate-error-classification.patch',
                          'sidestore-use-account-certificate-for-refresh.patch', 'sidestore-compiler-workarounds.patch',
                          'sidestore-view-body-compile.patch', 'sidestore-audit-fixes.patch',
                          'sidestore-anisette-recovery.patch', 'sidestore-diagnostics.patch',
-                         'sidestore-health-check.patch', 'sidestore-sidekick-styling.patch',
-                         'sidestore-sidekick-shortcuts.patch'):
+                         'sidestore-health-check.patch', 'sidestore-sidedock-styling.patch',
+                         'sidestore-sidedock-shortcuts.patch'):
                 if name == 'sidestore-audit-fixes.patch':
-                    subprocess.run([sys.executable, str(ROOT / 'scripts/integrate-sidekick.py'), str(target)], check=True, capture_output=True)
+                    subprocess.run([sys.executable, str(ROOT / 'scripts/integrate-sidedock.py'), str(target)], check=True, capture_output=True)
                 args = ['git', '-C', str(target), 'apply']
                 if name in ('sidestore-certificate-error-classification.patch', 'sidestore-use-account-certificate-for-refresh.patch'):
                     args.append('--unidiff-zero')
@@ -39,7 +39,7 @@ class AuthCompatibilityPatchTests(unittest.TestCase):
             self.assertIn('anisetteResyncHandler: resyncHandler', proxy)
 
     def test_patch_applies_after_audit_and_preserves_redaction(self):
-        with tempfile.TemporaryDirectory(prefix='sidekick-auth-test-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='sidedock-auth-test-') as tmp:
             target = Path(tmp)
             archive = subprocess.check_output(['git', '-C', str(VENDOR), 'archive', 'HEAD'])
             with tarfile.open(fileobj=io.BytesIO(archive)) as files:

@@ -1,10 +1,11 @@
-name: SideKick iOS Build
+name: SideDock iOS Build
 
 on:
   push:
-    branches: [main, "codex/**"]
+    branches: [main]
+    tags: ["v*"]
     paths:
-      - "SideKick/**"
+      - "SideDock/**"
       - "Tests/**"
       - "Package.swift"
       - "scripts/**"
@@ -20,7 +21,7 @@ concurrency:
 
 jobs:
   build-ipa:
-    name: Build unsigned SideKick IPA
+    name: Build unsigned SideDock IPA
     runs-on: xcode-27
 
     steps:
@@ -34,14 +35,14 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks | grep -i "iphoneos" || true
 
-      - name: Test SideKick scanner, persistence, baseline, and storage boundaries
+      - name: Test SideDock scanner, persistence, baseline, and storage boundaries
         run: swift test
 
       - name: Test release manifest validation
         run: python3 -m unittest discover -s Tests/ReleaseManifest -v
 
-      - name: Apply SideKick integration patch to SideStore
-        run: git -C Vendor/SideStore apply ../../patches/sidestore-sidekick.patch
+      - name: Apply SideDock integration patch to SideStore
+        run: git -C Vendor/SideStore apply ../../patches/sidestore-sidedock.patch
 
       - name: Classify the certificate being checked for install errors
         run: git -C Vendor/SideStore apply --unidiff-zero ../../patches/sidestore-certificate-error-classification.patch
@@ -55,8 +56,8 @@ jobs:
       - name: Isolate upstream SwiftUI settings expression
         run: git -C Vendor/SideStore apply ../../patches/sidestore-view-body-compile.patch
 
-      - name: Apply SideKick integration edits
-        run: python3 scripts/integrate-sidekick.py Vendor/SideStore
+      - name: Apply SideDock integration edits
+        run: python3 scripts/integrate-sidedock.py Vendor/SideStore
 
       - name: Apply verified audit fixes to pinned vendor sources
         run: |
@@ -72,13 +73,13 @@ jobs:
           git -C Vendor/SideStore apply ../../patches/sidestore-anisette-recovery.patch
           git -C Vendor/SideStore apply ../../patches/sidestore-diagnostics.patch
           git -C Vendor/SideStore apply ../../patches/sidestore-health-check.patch
-          git -C Vendor/SideStore apply ../../patches/sidestore-sidekick-styling.patch
-          git -C Vendor/SideStore apply ../../patches/sidestore-sidekick-shortcuts.patch
+          git -C Vendor/SideStore apply ../../patches/sidestore-sidedock-styling.patch
+          git -C Vendor/SideStore apply ../../patches/sidestore-sidedock-shortcuts.patch
 
       - name: Test shipping patch composition and dependency recovery
         run: python3 -m unittest discover -s Tests/VendorRegression -v
 
-      - name: Apply SideKick backup helper integration
+      - name: Apply SideDock backup helper integration
         run: |
           python3 scripts/integrate-backup-helper.py Vendor/SideStore
           git -C Vendor/SideStore apply ../../patches/sidestore-signing-repairs.patch
@@ -102,27 +103,27 @@ jobs:
         run: |
           python3 scripts/verify-sidestore-regressions.py
           python3 scripts/verify-dependency-regressions.py
-          swiftc -parse-as-library Vendor/SideStore/AltStore/Core/DataSources/PrefetchTaskRegistry.swift Tests/PrefetchRegistry/PrefetchTaskRegistryRegression.swift -o "$RUNNER_TEMP/sidekick-prefetch-regression"
-          "$RUNNER_TEMP/sidekick-prefetch-regression"
+          swiftc -parse-as-library Vendor/SideStore/AltStore/Core/DataSources/PrefetchTaskRegistry.swift Tests/PrefetchRegistry/PrefetchTaskRegistryRegression.swift -o "$RUNNER_TEMP/sidedock-prefetch-regression"
+          "$RUNNER_TEMP/sidedock-prefetch-regression"
 
       - name: Build injected tweak libraries
         run: |
           set -euo pipefail
           SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
-          mkdir -p "$RUNNER_TEMP/SideKickTweaks"
+          mkdir -p "$RUNNER_TEMP/SideDockTweaks"
           clang -arch arm64 -dynamiclib -fobjc-arc -miphoneos-version-min=15.0 \
             -isysroot "$SDK" -framework Foundation \
             -install_name "@executable_path/Frameworks/SuppressNowPlaying.dylib" \
-            -o "$RUNNER_TEMP/SideKickTweaks/SuppressNowPlaying.dylib" \
+            -o "$RUNNER_TEMP/SideDockTweaks/SuppressNowPlaying.dylib" \
             Tweaks/SuppressNowPlaying/SuppressNowPlaying.m
           clang -arch arm64 -dynamiclib -fobjc-arc -miphoneos-version-min=15.0 \
             -isysroot "$SDK" -framework Foundation -framework Security \
             -install_name "@executable_path/Frameworks/ReportNowPlaying.dylib" \
-            -o "$RUNNER_TEMP/SideKickTweaks/ReportNowPlaying.dylib" \
+            -o "$RUNNER_TEMP/SideDockTweaks/ReportNowPlaying.dylib" \
             Tweaks/ReportNowPlaying/ReportNowPlaying.m
           # Confirm they are arm64 iOS dylibs before bundling them.
           for lib in SuppressNowPlaying ReportNowPlaying; do
-            file "$RUNNER_TEMP/SideKickTweaks/$lib.dylib" | grep -q "dynamically linked shared library arm64"
+            file "$RUNNER_TEMP/SideDockTweaks/$lib.dylib" | grep -q "dynamically linked shared library arm64"
           done
 
       - name: Cache Swift package checkouts
@@ -131,11 +132,11 @@ jobs:
           path: ${{ runner.temp }}/SourcePackages
           key: spm-${{ hashFiles('Vendor/SideStore/**/Package.resolved') }}
 
-      - name: Build integrated SideKick app for iOS
+      - name: Build integrated SideDock app for iOS
         run: |
           set -euo pipefail
-          # Each CI run stamps a higher build number so SideKick can test update detection.
-          # Building from Vendor/SideStore/AltStore.xcodeproj with SideKick integration patches applied.
+          # Each CI run stamps a higher build number so SideDock can test update detection.
+          # Building from Vendor/SideStore/AltStore.xcodeproj with SideDock integration patches applied.
           xcodebuild -project Vendor/SideStore/AltStore.xcodeproj \
             -scheme SideStore \
             -configuration Release \
@@ -148,7 +149,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
-            clean build 2>&1 | tee "$RUNNER_TEMP/sidekick-build.log"
+            clean build 2>&1 | tee "$RUNNER_TEMP/sidedock-build.log"
 
       - name: Report compiler errors
         if: failure()
@@ -157,7 +158,7 @@ jobs:
           import os
           import pathlib
 
-          log = pathlib.Path(os.environ["RUNNER_TEMP"]) / "sidekick-build.log"
+          log = pathlib.Path(os.environ["RUNNER_TEMP"]) / "sidedock-build.log"
           if log.exists():
               for line in log.read_text(errors="replace").splitlines():
                   if "error:" not in line:
@@ -171,8 +172,8 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: SideKick-build-log
-          path: ${{ runner.temp }}/sidekick-build.log
+          name: SideDock-build-log
+          path: ${{ runner.temp }}/sidedock-build.log
           if-no-files-found: ignore
 
       - name: Package IPA
@@ -186,17 +187,17 @@ jobs:
             /usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundleAlternateIcons:$icon" "$APP_PATH/Info.plist" > /dev/null
           done
 
-          # Bundle the injected tweak libraries SideKick copies into apps on device.
-          mkdir -p "$APP_PATH/SideKickTweaks"
-          cp "$RUNNER_TEMP/SideKickTweaks/SuppressNowPlaying.dylib" "$APP_PATH/SideKickTweaks/SuppressNowPlaying.dylib"
-          cp "$RUNNER_TEMP/SideKickTweaks/ReportNowPlaying.dylib" "$APP_PATH/SideKickTweaks/ReportNowPlaying.dylib"
+          # Bundle the injected tweak libraries SideDock copies into apps on device.
+          mkdir -p "$APP_PATH/SideDockTweaks"
+          cp "$RUNNER_TEMP/SideDockTweaks/SuppressNowPlaying.dylib" "$APP_PATH/SideDockTweaks/SuppressNowPlaying.dylib"
+          cp "$RUNNER_TEMP/SideDockTweaks/ReportNowPlaying.dylib" "$APP_PATH/SideDockTweaks/ReportNowPlaying.dylib"
 
-          # SideKick ships without app extensions; remove the unsupported widget.
+          # SideDock ships without app extensions; remove the unsupported widget.
           if [ -d "$APP_PATH/PlugIns/AltWidgetExtension.appex" ]; then
             rm -rf "$APP_PATH/PlugIns/AltWidgetExtension.appex"
           fi
           if [ -d "$APP_PATH/PlugIns" ] && find "$APP_PATH/PlugIns" -maxdepth 1 -type d -name '*.appex' | grep -q .; then
-            echo "Unexpected app extensions remain in the SideKick bundle"
+            echo "Unexpected app extensions remain in the SideDock bundle"
             exit 1
           fi
           # SideSign retains only entitlement keys already requested by the helper.
@@ -210,23 +211,23 @@ jobs:
             done < <(find "$APP_PATH/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0)
           fi
           # Every nested Mach-O must be signed for the app's own signature to be valid.
-          codesign --force --sign - "$APP_PATH/SideKickTweaks/SuppressNowPlaying.dylib"
-          codesign --force --sign - "$APP_PATH/SideKickTweaks/ReportNowPlaying.dylib"
+          codesign --force --sign - "$APP_PATH/SideDockTweaks/SuppressNowPlaying.dylib"
+          codesign --force --sign - "$APP_PATH/SideDockTweaks/ReportNowPlaying.dylib"
           # Works with free Apple IDs; the local connection uses the LocalDevVPN app.
-          python3 scripts/host-entitlements.py prepare SideKick/Host.entitlements "$RUNNER_TEMP/sidekick-host.entitlements"
-          codesign --force --sign - --entitlements "$RUNNER_TEMP/sidekick-host.entitlements" "$APP_PATH"
+          python3 scripts/host-entitlements.py prepare SideDock/Host.entitlements "$RUNNER_TEMP/sidedock-host.entitlements"
+          codesign --force --sign - --entitlements "$RUNNER_TEMP/sidedock-host.entitlements" "$APP_PATH"
           mkdir -p Payload artifacts
           cp -R "$APP_PATH" Payload/
-          zip -r -X artifacts/SideKick-unsigned.ipa Payload
+          zip -r -X artifacts/SideDock-unsigned.ipa Payload
 
       - name: Verify permission requests in the packaged IPA
         run: |
-          python3 scripts/host-entitlements.py verify artifacts/SideKick-unsigned.ipa "$RUNNER_TEMP/sidekick-host.entitlements"
+          python3 scripts/host-entitlements.py verify artifacts/SideDock-unsigned.ipa "$RUNNER_TEMP/sidedock-host.entitlements"
 
       - name: Create corresponding source archive
         run: |
           set -euo pipefail
-          tar -czf artifacts/SideKick-corresponding-source.tar.gz \
+          tar -czf artifacts/SideDock-corresponding-source.tar.gz \
             --exclude='./.git' \
             --exclude='*/.git' \
             --exclude='./.build' \
@@ -246,20 +247,49 @@ jobs:
       - name: Upload release manifest
         uses: actions/upload-artifact@v4
         with:
-          name: SideKick-release-manifest
-          path: artifacts/SideKick-release-manifest.json
+          name: SideDock-release-manifest
+          path: artifacts/SideDock-release-manifest.json
           if-no-files-found: error
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SideKick-unsigned-ipa
-          path: artifacts/SideKick-unsigned.ipa
+          name: SideDock-unsigned-ipa
+          path: artifacts/SideDock-unsigned.ipa
           if-no-files-found: error
 
       - name: Upload corresponding source artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SideKick-corresponding-source
-          path: artifacts/SideKick-corresponding-source.tar.gz
+          name: SideDock-corresponding-source
+          path: artifacts/SideDock-corresponding-source.tar.gz
           if-no-files-found: error
+
+  # Pushing a version tag (for example v1.0.0) publishes the build on the Releases page.
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-ipa
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mv files/SideDock-unsigned.ipa files/SideDock.ipa
+          (cd files && sha256sum SideDock.ipa SideDock-corresponding-source.tar.gz) | tee sums.txt
+          {
+            echo "Unsigned build of SideDock. Sign it with your own Apple ID using a sideloading tool. See the README for steps."
+            echo
+            echo "SideDock is based on [SideKick](https://github.com/huzaifah1530-bot/SideKick) and [SideStore](https://github.com/SideStore/SideStore). The matching source code is attached."
+            echo
+            echo '```'; cat sums.txt; echo '```'
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "SideDock $GITHUB_REF_NAME" --notes-file notes.md files/SideDock.ipa files/SideDock-corresponding-source.tar.gz

@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PATCHES = [
-    "sidestore-sidekick.patch",
+    "sidestore-sidedock.patch",
     "sidestore-certificate-error-classification.patch",
     "sidestore-use-account-certificate-for-refresh.patch",
     "sidestore-compiler-workarounds.patch",
@@ -19,7 +19,7 @@ PATCHES = [
 
 class IntegrationPatchTests(unittest.TestCase):
     def test_ci_patch_sequence_and_integrated_bootstrap(self):
-        with tempfile.TemporaryDirectory(prefix="sidekick-patch-check-") as directory:
+        with tempfile.TemporaryDirectory(prefix="sidedock-patch-check-") as directory:
             checkout = Path(directory)
             subprocess.run(["git", "init", "--quiet", str(checkout)], check=True)
             paths = set()
@@ -75,7 +75,7 @@ class IntegrationPatchTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, f"{patch}: {result.stderr}")
 
             import sys
-            result = subprocess.run([sys.executable, str(ROOT / "scripts/integrate-sidekick.py"), str(checkout)], capture_output=True, text=True)
+            result = subprocess.run([sys.executable, str(ROOT / "scripts/integrate-sidedock.py"), str(checkout)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             patch_path = checkout / "audit.patch"
             patch_path.write_bytes(audit_patch.encode("utf-8"))
@@ -118,30 +118,30 @@ class IntegrationPatchTests(unittest.TestCase):
             result = subprocess.run([sys.executable, str(ROOT / "scripts/integrate-app-settings.py"), str(checkout)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             links = (checkout / "SideStore/DeepLinks/URLHandler.swift").read_text(encoding="utf-8")
-            self.assertLess(links.index("SideKickIncomingIPA.handle(url)"), links.index("SideKickForeignLink.handle(url)"))
-            self.assertLess(links.index("SideKickForeignLink.handle(url)"), links.index("if url.isFileURL"))
-            self.assertLess(links.index('SideKickLinkLog.record("Received'), links.index("SideKickShareLink.handle(url)"))
+            self.assertLess(links.index("SideDockIncomingIPA.handle(url)"), links.index("SideDockForeignLink.handle(url)"))
+            self.assertLess(links.index("SideDockForeignLink.handle(url)"), links.index("if url.isFileURL"))
+            self.assertLess(links.index('SideDockLinkLog.record("Received'), links.index("SideDockShareLink.handle(url)"))
             scene = (checkout / "AltStore/SceneDelegate.swift").read_text(encoding="utf-8")
             self.assertIn('func scene(_ scene: UIScene, continue userActivity: NSUserActivity)', scene)
-            self.assertIn('SideKickLinkLog.recordActivities(connectionOptions.userActivities, source: "Launch")', scene)
+            self.assertIn('SideDockLinkLog.recordActivities(connectionOptions.userActivities, source: "Launch")', scene)
             resign = (checkout / "SideStore/Core/Operations/PipelineOperations/ResignAppOperation.swift").read_text(encoding="utf-8")
-            self.assertLess(resign.index("SideKickAppSettings.applySigningOverrides("),
+            self.assertLess(resign.index("SideDockAppSettings.applySigningOverrides("),
                             resign.index("try InfoPlistParser(dictionary: infoDictionary).write(to: appBundle.infoPlistURL)"))
             contexts = (checkout / "SideStore/Core/Operations/OperationContexts.swift").read_text(encoding="utf-8")
-            self.assertIn("var sideKickSignedSettings: [String: Bool] = [:]", contexts)
-            self.assertIn("var sideKickSignedNowPlaying: [String: Bool] = [:]", contexts)
-            self.assertIn("var sideKickSignedRedirectNowPlaying: [String: Bool] = [:]", contexts)
+            self.assertIn("var sideDockSignedSettings: [String: Bool] = [:]", contexts)
+            self.assertIn("var sideDockSignedNowPlaying: [String: Bool] = [:]", contexts)
+            self.assertIn("var sideDockSignedRedirectNowPlaying: [String: Bool] = [:]", contexts)
             # Both Now Playing libraries are attached on the staged bundle before signing.
-            self.assertLess(resign.index("SideKickTweakInjector.applyNowPlayingSetting("),
+            self.assertLess(resign.index("SideDockTweakInjector.applyNowPlayingSetting("),
                             resign.index("        return appBundleURL"))
-            self.assertLess(resign.index("SideKickTweakInjector.applyNowPlayingReporter("),
+            self.assertLess(resign.index("SideDockTweakInjector.applyNowPlayingReporter("),
                             resign.index("        return appBundleURL"))
             cache = (checkout / "SideStore/Core/Operations/PipelineOperations/CacheResignedMetadataOperation.swift").read_text(encoding="utf-8")
-            # Recorded before the self-update skip, so SideKick's own setting is tracked too.
-            self.assertLess(cache.index("SideKickAppSettings.recordSigned(self.context.sideKickSignedSettings)"),
+            # Recorded before the self-update skip, so SideDock's own setting is tracked too.
+            self.assertLess(cache.index("SideDockAppSettings.recordSigned(self.context.sideDockSignedSettings)"),
                             cache.index("if resignedID.isAltStoreAppID"))
-            self.assertIn("SideKickAppSettings.recordSignedNowPlaying(self.context.sideKickSignedNowPlaying)", cache)
-            self.assertIn("SideKickAppSettings.recordSignedRedirectNowPlaying(self.context.sideKickSignedRedirectNowPlaying)", cache)
+            self.assertIn("SideDockAppSettings.recordSignedNowPlaying(self.context.sideDockSignedNowPlaying)", cache)
+            self.assertIn("SideDockAppSettings.recordSignedRedirectNowPlaying(self.context.sideDockSignedRedirectNowPlaying)", cache)
             if compiler := shutil.which("swiftc"):
                 from install_review_checks import verify_lookup
                 verify_lookup(checkout, compiler)
@@ -158,11 +158,11 @@ class IntegrationPatchTests(unittest.TestCase):
             self.assertLess(atomic.index('try await installIPA'), atomic.index('AppInstallationState.recordSuccessfulInstall'))
             self.assertLess(atomic.index('installed.isActive = true'), atomic.index('AppInstallationState.recordSuccessfulInstall'))
             stage = (checkout / "SideStore/Core/Operations/PipelineOperations/StageBackupAppOperation.swift").read_text()
-            self.assertIn('updates["SideKickBackupAppGroup"] = backupGroup', stage)
+            self.assertIn('updates["SideDockBackupAppGroup"] = backupGroup', stage)
             shared = (checkout / "Shared/Extensions/Bundle+AltStore.swift").read_text()
             self.assertIn('return self.appGroups.contains(expected) ? expected : nil', shared)
             provisioning = (checkout / "SideStore/Core/Operations/PipelineOperations/FetchProvisioningProfilesOperation.swift").read_text()
-            self.assertIn('targetAppBundle.infoPlist["SideKickBackupAppGroup"] as? String == groupIdentifier', provisioning)
+            self.assertIn('targetAppBundle.infoPlist["SideDockBackupAppGroup"] as? String == groupIdentifier', provisioning)
             self.assertIn('Bundle.main.appGroups.contains(groupIdentifier)', provisioning)
             self.assertLess(provisioning.index('return groupIdentifier'), provisioning.index('return groupIdentifier + "." + team.identifier'))
             signing = (checkout / "SideStore/Core/Operations/PipelineOperations/ResignAppOperation.swift").read_text()
@@ -172,14 +172,14 @@ class IntegrationPatchTests(unittest.TestCase):
             self.assertIn('requestedEntitlements(for: targetAppBundle, team: team)', provisioning)
             self.assertIn('groupIdentifier == Bundle.main.altstoreAppGroup', provisioning)
             self.assertIn('appbundleIdentifier = Bundle.activeBundle.bundleIdentifier', shared)
-            self.assertIn('baseAltStoreAppGroupID = "group.com.sidekick.app"', shared)
-            self.assertIn('self == "com.sidekick.app"', shared)
+            self.assertIn('baseAltStoreAppGroupID = "group.com.sidedock.app"', shared)
+            self.assertIn('self == "com.sidedock.app"', shared)
             self.assertIn('resignedAppBundle.infoPlist["CFBundleExecutable"] as? String == "SideBackup"', signing)
             # Bundle(url:) is cached per path; restore re-stages the original app at the helper's App.app.
             self.assertNotIn('executableName == "SideBackup"', signing)
             self.assertIn(').contains(expected)', signing)
             # Apple-account re-signs must keep the backup group; imported certificates are
-            # exempt because SideKick warns before that re-sign.
+            # exempt because SideDock warns before that re-sign.
             guard = 'if resignedAppBundle.isAltStoreApp, self.context.overrideSigningCertificate == nil {'
             self.assertIn(guard, signing)
             self.assertIn('existingGroup.map({ groups.contains($0) }) ?? true', signing)
@@ -188,7 +188,7 @@ class IntegrationPatchTests(unittest.TestCase):
             helper = (checkout / "SideBackup/ContentView.swift").read_text()
             self.assertNotIn('Color("Background")', helper)
             self.assertIn('Activity Log', helper)
-            self.assertIn('SideKick', helper)
+            self.assertIn('SideDock', helper)
             if compiler := shutil.which("swiftc"):
                 from signing_repair_checks import verify_repairs
                 verify_repairs(checkout, compiler)
@@ -206,7 +206,7 @@ class IntegrationPatchTests(unittest.TestCase):
 enum Bundle {
     static let baseAltStoreAppGroupID = "group.com.spotify.client.TEAM"
     enum Info {
-        static let activeBundleIdentifier = "com.sidekick.app.TEAM"
+        static let activeBundleIdentifier = "com.sidedock.app.TEAM"
         static let appbundleIdentifier = activeBundleIdentifier
     }
 }
@@ -216,7 +216,7 @@ struct FakeBundle {
     func object(forInfoDictionaryKey: String) -> Any? { expected }
     GETTER
 }
-let host = "group.com.sidekick.app.TEAM"
+let host = "group.com.sidedock.app.TEAM"
 precondition(FakeBundle(appGroups: [host], expected: host).altstoreAppGroup == host)
 precondition(FakeBundle(appGroups: [host + ".TEAM"], expected: host).altstoreAppGroup == nil)
 precondition(FakeBundle(appGroups: [Bundle.baseAltStoreAppGroupID], expected: host).altstoreAppGroup == nil)
@@ -224,10 +224,10 @@ precondition(FakeBundle(appGroups: [Bundle.baseAltStoreAppGroupID], expected: ni
 '''.replace('GETTER', getter.replace('@objc dynamic ', ''))
                 identity_getter = re.search(r'    var isAltStoreAppID: Bool \{.*?^    \}', shared, re.S | re.M).group(0)
                 fixture += '\nextension String {\n' + identity_getter + '\n}\n'
-                fixture += '''precondition("com.sidekick.app".isAltStoreAppID)
-precondition("com.sidekick.app.TEAM".isAltStoreAppID)
-precondition(!"com.sidekick.app.Widget".isAltStoreAppID)
-precondition(!"other.com.sidekick.app.TEAM".isAltStoreAppID)
+                fixture += '''precondition("com.sidedock.app".isAltStoreAppID)
+precondition("com.sidedock.app.TEAM".isAltStoreAppID)
+precondition(!"com.sidedock.app.Widget".isAltStoreAppID)
+precondition(!"other.com.sidedock.app.TEAM".isAltStoreAppID)
 '''
                 source = checkout / "BackupGroupFixture.swift"
                 source.write_text(fixture)
@@ -240,7 +240,7 @@ precondition(!"other.com.sidekick.app.TEAM".isAltStoreAppID)
 enum Entitlement: Hashable { case appGroups }
 struct Host { let altstoreAppGroup: String? }
 enum Bundle {
-    static let baseAltStoreAppGroupID = "group.com.sidekick.app.TEAM"
+    static let baseAltStoreAppGroupID = "group.com.sidedock.app.TEAM"
     static var main = Host(altstoreAppGroup: nil)
 }
 enum OperationError: Error { case invalidParameters(String) }
@@ -304,11 +304,11 @@ precondition(accepts([], isStore: false)) // unrelated apps need no store group
             end = delegate.index("\n    }", begin)
             self.assertNotIn("requestAuthorization", delegate[begin:end])
             self.assertIn("GitHubUpdateNotificationRouteStore.recordTap", delegate)
-            self.assertIn("try SideKickDataDirectory.prepareBeforeDatabaseStart()", delegate)
-            self.assertIn("MARKETING_VERSION = 0.11.0", (checkout / "Build.xcconfig").read_text(encoding="utf-8"))
+            self.assertIn("try SideDockDataDirectory.prepareBeforeDatabaseStart()", delegate)
+            self.assertIn("MARKETING_VERSION = 1.0.0", (checkout / "Build.xcconfig").read_text(encoding="utf-8"))
             project = (checkout / "AltStore.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
-            self.assertIn("App/SideKickApp.swift,", project)
-            self.assertIn("path = ../../SideKick;", project)
+            self.assertIn("App/SideDockApp.swift,", project)
+            self.assertIn("path = ../../SideDock;", project)
 
 
 if __name__ == "__main__":

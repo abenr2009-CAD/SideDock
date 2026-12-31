@@ -4,7 +4,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class SignerExportTests(unittest.TestCase):
     def test_export_uses_installed_signer_without_switching_the_active_certificate(self):
-        source = (ROOT / 'SideKick/Services/SigningAccountStore.swift').read_text(encoding='utf-8')
+        source = (ROOT / 'SideDock/Services/SigningAccountStore.swift').read_text(encoding='utf-8')
         export = source.split('    func liveContainerCertificateForExport(')[1].split('    nonisolated private static func')[0]
         self.assertIn('CertificateExportPolicy.validate', export)
         self.assertIn('getSigningCertificate(for: liveContainer)', export)
@@ -16,7 +16,7 @@ class SignerExportTests(unittest.TestCase):
         self.assertIn('signingCertificateSerial: serial, certificateName: imported.name', recipients)
 
     def test_account_import_action_is_in_plus_menu(self):
-        source = (ROOT / 'SideKick/Views/Accounts/AccountsView.swift').read_text(encoding='utf-8')
+        source = (ROOT / 'SideDock/Views/Accounts/AccountsView.swift').read_text(encoding='utf-8')
         self.assertNotIn('Import or Manage Certificates', source)
         menu = source.split('        .toolbar {')[1].split('        .task {')[0]
         self.assertIn('Label("Certificate"', menu)

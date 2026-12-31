@@ -35,12 +35,12 @@ class ReleaseManifestTests(unittest.TestCase):
             config = root / "Build.xcconfig"
             config.write_text(
                 "MARKETING_VERSION = 0.8.0\nCURRENT_PROJECT_VERSION = 0800\n"
-                "ORG_IDENTIFIER = com.sidekick\nBASE_BUNDLE_ID = $(ORG_IDENTIFIER).app\n"
+                "ORG_IDENTIFIER = com.sidedock\nBASE_BUNDLE_ID = $(ORG_IDENTIFIER).app\n"
                 "MAIN_BUNDLE_IDENTIFIER[config=Release] = $(BASE_BUNDLE_ID)\n",
                 encoding="utf-8",
             )
             packages = {"standard": root / "standard.ipa"}
-            info = {"CFBundleIdentifier": "com.sidekick.app", "CFBundleShortVersionString": "0.8.0", "CFBundleVersion": "42"}
+            info = {"CFBundleIdentifier": "com.sidedock.app", "CFBundleShortVersionString": "0.8.0", "CFBundleVersion": "42"}
             for ipa in packages.values():
                 with zipfile.ZipFile(ipa, "w") as archive:
                     archive.writestr("Payload/SideStore.app/Info.plist", plistlib.dumps(info))

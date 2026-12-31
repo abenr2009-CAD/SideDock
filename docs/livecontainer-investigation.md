@@ -4,11 +4,11 @@ Date: 10 October 2026. Status: investigation complete enough for design review; 
 
 ## Requested outcome
 
-SideKick should discover real LiveContainer guests through granted filesystem access, retain their metadata and GitHub sources, show them separately in My Apps, request guest launches, and include them in existing update checks and notifications. The first phase excludes automatic guest IPA installation and any modification of LiveContainer. The supplied shortcut setup link is updated separately.
+SideDock should discover real LiveContainer guests through granted filesystem access, retain their metadata and GitHub sources, show them separately in My Apps, request guest launches, and include them in existing update checks and notifications. The first phase excludes automatic guest IPA installation and any modification of LiveContainer. The supplied shortcut setup link is updated separately.
 
 The screenshots add four requirements: reclaim temporary/signing storage deliberately, make Update a leading icon-and-label action with Options, expose all saved signing accounts with honest capabilities, and allow users to override a suggested installed GitHub build.
 
-The user delegated the account-change policy. Recommended behavior is same-team refresh/re-sign plus an explicit separate installation under another team when a usable source is available. Do not promise data or credential migration between teams; do not delete the original installation automatically. SideKick's own account change must explain that another team cannot inherit its protected credentials or container.
+The user delegated the account-change policy. Recommended behavior is same-team refresh/re-sign plus an explicit separate installation under another team when a usable source is available. Do not promise data or credential migration between teams; do not delete the original installation automatically. SideDock's own account change must explain that another team cannot inherit its protected credentials or container.
 
 ## Verified source and platform facts
 
@@ -30,7 +30,7 @@ Read both plists directly. Do not instantiate upstream LCAppInfo: its initialize
 
 The Files flow can therefore support exposed private Applications folders. Shared storage is supported only when the user can actually grant access to that directory through a file provider. Do not add another app's App Group entitlement or scan fabricated absolute paths. A copied/exported folder is a snapshot, not proof of a live installation: label it accordingly and never infer that its version remains installed.
 
-## Existing SideKick components to reuse
+## Existing SideDock components to reuse
 
 - `AppEnvironment` owns shared observable services and database startup.
 - `HomeView` owns My Apps, the update section, foreground reload, and manual GitHub scanning.
@@ -38,13 +38,13 @@ The Files flow can therefore support exposed private Applications folders. Share
 - `GitHubUpdateConfigurationStore` stores JSON associations. It currently keys solely by bundle identifier.
 - `GitHubUpdateSettingsView` and its baseline picker provide source configuration and installed-history selection.
 - `GitHubUpdateScanner.scanAndNotify()` is called by shortcut/background refresh; `DailyRefreshShortcut` already checks GitHub before local signing operations.
-- `GitHubUpdateNotificationScheduler` deduplicates exact build notifications. Its current wording assumes installation through SideKick.
+- `GitHubUpdateNotificationScheduler` deduplicates exact build notifications. Its current wording assumes installation through SideDock.
 - `IPAImportStore` already uses document bookmarks, owns imported IPA files, and prunes specific abandoned staging patterns.
-- `SideKickStorageUsage` measures directories off the main thread. `StorageDirectoryDetailView` is currently read-only.
+- `SideDockStorageUsage` measures directories off the main thread. `StorageDirectoryDetailView` is currently read-only.
 - `SideStoreOperationService` controls normal signing/install/refresh and calls upstream payload pruning.
-- `patches/sidestore-sidekick.patch` adds SideKick as an Xcode synchronized source group. Changes to runtime URL query declarations must update the integrated host plist through this patch as well as `SideKick/Info.plist`.
+- `patches/sidestore-sidedock.patch` adds SideDock as an Xcode synchronized source group. Changes to runtime URL query declarations must update the integrated host plist through this patch as well as `SideDock/Info.plist`.
 
-Preserve pre-existing changes in `Vendor/SideStore` and untracked `dist/`. Do not modify the vendor checkout as part of this work; integration changes belong in SideKick code or root-level build patches. The vendor's participation instructions apply within its tree.
+Preserve pre-existing changes in `Vendor/SideStore` and untracked `dist/`. Do not modify the vendor checkout as part of this work; integration changes belong in SideDock code or root-level build patches. The vendor's participation instructions apply within its tree.
 
 ## Screenshot findings
 
@@ -66,7 +66,7 @@ Proposed change: use leading Label("Update", systemImage: "arrow.down.app") cons
 
 Refresh, re-sign, and queued update account lists explicitly filter by the current team, and refresh/re-sign services reject another team. Removing only the UI filter would produce errors rather than support other accounts.
 
-Proposed change: show all accounts and the operation each supports. Same-team accounts use the existing operation. Other-team accounts offer a distinct source-based installation, with an explanation that it creates another installation identity and cannot guarantee data transfer. Never call refresh with a different team. If no recoverable source exists, offer IPA import. Keep the original app and records until a separately authorized removal. Verify self-install handling and update association ownership before enabling the SideKick account-change path.
+Proposed change: show all accounts and the operation each supports. Same-team accounts use the existing operation. Other-team accounts offer a distinct source-based installation, with an explanation that it creates another installation identity and cannot guarantee data transfer. Never call refresh with a different team. If no recoverable source exists, offer IPA import. Keep the original app and records until a separately authorized removal. Verify self-install handling and update association ownership before enabling the SideDock account-change path.
 
 ### Suggested baseline overriding a choice
 
@@ -81,7 +81,7 @@ Proposed change: one definition of effective baseline; a manual choice wins over
 ### Alternatives considered
 
 1. **Granted directory access with separate guest records (recommended).** Reuses native Files and existing GitHub services, while limiting discovery to storage actually exposed on the device.
-2. **Automatic App Group access.** Requires matching entitlements and provisioning that SideKick cannot assume; reject as a baseline solution.
+2. **Automatic App Group access.** Requires matching entitlements and provisioning that SideDock cannot assume; reject as a baseline solution.
 3. **Manual guest metadata or an exported manifest.** Could be a later fallback, but is not live discovery and cannot truthfully satisfy installed-version scanning. No verified upstream inventory export protocol was found in the inspected files.
 
 ### Connection and scanner
@@ -96,7 +96,7 @@ Parse direct .app children; read display name, original/current bundle ID, short
 
 Commit successful scan results atomically. A root access failure retains previous guests and last successful timestamp. Partial bundle errors retain the affected record with a warning. A confirmed missing folder during a successful complete enumeration marks the guest unavailable instead of silently deleting it. Check cancellation and connection revision before saving a result from a replaced/disconnected connection.
 
-Rescan, Reconnect, Change Folder, and Disconnect are explicit actions. Disconnect removes the bookmark and disables scanning, launch, and automatic update checks while retaining cached metadata and source associations. Offer a separate Forget Connection action to erase SideKick's records/configurations only. Neither action touches guest files.
+Rescan, Reconnect, Change Folder, and Disconnect are explicit actions. Disconnect removes the bookmark and disables scanning, launch, and automatic update checks while retaining cached metadata and source associations. Offer a separate Forget Connection action to erase SideDock's records/configurations only. Neither action touches guest files.
 
 ### Library, launching, and updates
 
@@ -108,21 +108,21 @@ Introduce a minimal GitHub update-target descriptor independent of InstalledAppS
 
 Reuse GitHubUpdateService history and comparison for both target types, plus existing credential selection and deduplication. Show guest status in its section/details; guest candidates must never enter the normal IPA queue, signing, refresh, or install views. Include connected eligible guests in foreground/manual checks and scanAndNotify, hence existing shortcut/background callbacks. Folder access failure must be distinguished from GitHub request failure.
 
-Users choose the exact installed release/run baseline. Discovery does not infer a GitHub build from a name, IPA filename, or unchanged version. A changed version/build can flag the baseline for review, but cannot automatically mark a specific GitHub build installed. Download or launch never advances the baseline. Provide explicit user-confirmed Mark Already Installed and Skip Build controls. Notification wording should invite reviewing a guest update and identify LiveContainer; it must not say it is ready to install through SideKick.
+Users choose the exact installed release/run baseline. Discovery does not infer a GitHub build from a name, IPA filename, or unchanged version. A changed version/build can flag the baseline for review, but cannot automatically mark a specific GitHub build installed. Download or launch never advances the baseline. Provide explicit user-confirmed Mark Already Installed and Skip Build controls. Notification wording should invite reviewing a guest update and identify LiveContainer; it must not say it is ready to install through SideDock.
 
 ### Shortcut
 
-Only one old SideKick shortcut URL was found in the non-vendor tracked sources: RequiredSetupView's Get Shortcut link. It is replaced with `https://www.icloud.com/shortcuts/2af57f665d434568a589f1e9b7d7f4d1`. The external shortcut's contents are not modified by this repository change. Its existing GitHub scanner callback is the integration point for guest checks.
+Only one old SideDock shortcut URL was found in the non-vendor tracked sources: RequiredSetupView's Get Shortcut link. It is replaced with `https://www.icloud.com/shortcuts/2af57f665d434568a589f1e9b7d7f4d1`. The external shortcut's contents are not modified by this repository change. Its existing GitHub scanner callback is the integration point for guest checks.
 
 ## Validation required before implementation is called complete
 
-Add a focused Foundation-based test target/package outside the SideKick application source group so tests do not compile into the integrated app. Reuse production scanner/model/store/comparison code, with injectable filesystem, bookmark access, clock, and network behavior. Run it in macOS CI before the integrated iOS build.
+Add a focused Foundation-based test target/package outside the SideDock application source group so tests do not compile into the integrated app. Reuse production scanner/model/store/comparison code, with injectable filesystem, bookmark access, clock, and network behavior. Run it in macOS CI before the integrated iOS build.
 
 Required cases: empty/malformed/binary plists; invalid/missing metadata; duplicate IDs in different folders; inaccessible root and child; bounded icon/plist parsing; symlink/traversal rejection; revoked/stale bookmarks; balanced resource access; scan cancellation; replacing a connection during a scan; repeated scans and restarts; missing/renamed guests; source association retention; guest/normal key separation; exact baseline override and expired historical baselines; unchanged-version new builds; notification deduplication; no guest in signing/IPA queues; and storage ownership/deletion protection during active operations.
 
 For the UI-only changes, use appropriate source/build checks and a navigation smoke test rather than tests that merely mirror label text. Review every changed file and the integration patch, run diff whitespace checks, and verify old URL removal/new URL presence.
 
-This Windows host has Python but no discoverable Swift, Xcode, or gh executable. No Swift tests or iOS builds have run in this session. The existing Actions workflow builds on macOS 15/Xcode 26 but currently contains no SideKick-specific test step. Its build must be run against the changed commit; an old green run is not validation of new work. The GitHub connector rejected the workflow-runs URL attempted in this session, so no CI status claim is made.
+This Windows host has Python but no discoverable Swift, Xcode, or gh executable. No Swift tests or iOS builds have run in this session. The existing Actions workflow builds on macOS 15/Xcode 26 but currently contains no SideDock-specific test step. Its build must be run against the changed commit; an old green run is not validation of new work. The GitHub connector rejected the workflow-runs URL attempted in this session, so no CI status claim is made.
 
 Physical iPhone checks remain necessary: private Applications exposure, shared-directory availability, bookmark survival across restarts/revocation, guest launch on primary/secondary installations, locked/hidden guests, background Files access, manual baseline navigation/save, payload removal/reimport recovery, same-team refresh and other-team install behavior. Successful compilation does not establish these behaviors.
 

@@ -10,7 +10,7 @@ class ShellProxy:
  def run(self,args,**kwargs):
   assert isinstance(args,list) and args[:4]==['/bin/bash','-o','pipefail','-c'], args
   return subprocess.run([str(bash),*args[1:]], **kwargs)
-with tempfile.TemporaryDirectory(prefix='sidekick-vp-check-') as scratch:
+with tempfile.TemporaryDirectory(prefix='sidedock-vp-check-') as scratch:
  env={'subprocess':ShellProxy(),'ROOT':Path(scratch),'sys':__import__('sys')}
  exec(compile(helpers,str(workflow),'exec'),env)
  for fn in ('run','runAndGet'):

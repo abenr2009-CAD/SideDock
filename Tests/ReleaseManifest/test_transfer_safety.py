@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class TransferSafetyTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which('swiftc'), 'Swift compiler required for certificate cleanup behavior')
     def test_certificate_cleanup_success_busy_and_keychain_failure(self):
-        source = (ROOT / 'SideKick/Services/ImportedCertificateStore.swift').read_text(encoding='utf-8')
+        source = (ROOT / 'SideDock/Services/ImportedCertificateStore.swift').read_text(encoding='utf-8')
         method = source[source.index('    func delete('):source.index('    /// Points SideStore')]
         fixture = r'''
 import Foundation
@@ -30,7 +30,7 @@ enum SigningAccountOperationCoordinator {
 }
 class AppManager { static let shared = AppManager(); let isActivelyManagingAnyApp = false }
 enum AppOffloadService { static let isRunning = false }
-enum SideKickStorageCleanup { static let hasActiveOperations = false }
+enum SideDockStorageCleanup { static let hasActiveOperations = false }
 class CertificateManager {
     static let shared = CertificateManager()
     var activeCertificate: ImportedCertificateRecord?
@@ -75,7 +75,7 @@ METHOD
     }
 }
 '''.replace('METHOD', method)
-        with tempfile.TemporaryDirectory(prefix='sidekick-certificate-cleanup-') as directory:
+        with tempfile.TemporaryDirectory(prefix='sidedock-certificate-cleanup-') as directory:
             root = Path(directory)
             path = root / 'Cleanup.swift'
             path.write_text(fixture, encoding='utf-8')
@@ -84,7 +84,7 @@ METHOD
             subprocess.run([str(binary)], check=True)
 
     def test_certificate_deletion_clears_identity_before_forgetting_ownership(self):
-        source = (ROOT / 'SideKick/Services/ImportedCertificateStore.swift').read_text(encoding='utf-8')
+        source = (ROOT / 'SideDock/Services/ImportedCertificateStore.swift').read_text(encoding='utf-8')
         deletion = source[source.index('    func delete('):source.index('    func prepareProfileAssignment(')]
         self.assertIn('SigningAccountOperationCoordinator.acquire()', deletion)
         self.assertIn('caseInsensitiveCompare(record.serialNumber)', deletion)
@@ -93,8 +93,8 @@ METHOD
                         deletion.index('ImportedCertificateCatalogFile.save(updated)'))
 
     def test_untrusted_transfer_cannot_uninstall_an_app(self):
-        service = (ROOT / 'SideKick/Services/SideKickTransferService.swift').read_text(encoding='utf-8')
-        view = (ROOT / 'SideKick/Views/Settings/SideKickTransferViews.swift').read_text(encoding='utf-8')
+        service = (ROOT / 'SideDock/Services/SideDockTransferService.swift').read_text(encoding='utf-8')
+        view = (ROOT / 'SideDock/Views/Settings/SideDockTransferViews.swift').read_text(encoding='utf-8')
         self.assertNotIn('removeApp(', service)
         self.assertNotIn('deleteOldCopy(', service + view)
         self.assertIn('delete the old copy through iOS', view)

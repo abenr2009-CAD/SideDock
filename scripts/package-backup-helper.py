@@ -14,7 +14,7 @@ GROUP_KEY = 'com.apple.security.application-groups'
 
 def package(ipa: Path) -> None:
     # Keep the original archive intact unless signing and inspection both pass.
-    with tempfile.TemporaryDirectory(prefix='sidekick-helper-', dir=ipa.parent) as directory:
+    with tempfile.TemporaryDirectory(prefix='sidedock-helper-', dir=ipa.parent) as directory:
         root = Path(directory)
         unpacked = root / 'unpacked'
         subprocess.run(['ditto', '-x', '-k', str(ipa), str(unpacked)], check=True)
@@ -23,7 +23,7 @@ def package(ipa: Path) -> None:
         if info.get('CFBundleExecutable') != 'SideBackup':
             raise RuntimeError('Unexpected SideBackup executable')
         entitlements = root / 'requests.plist'
-        request = {GROUP_KEY: ['group.com.sidekick.transfer']}
+        request = {GROUP_KEY: ['group.com.sidedock.transfer']}
         entitlements.write_bytes(plistlib.dumps(request))
         subprocess.run(['codesign', '--force', '--sign', '-', '--entitlements', str(entitlements), str(helper)], check=True)
         inspected = subprocess.run(['codesign', '--display', '--entitlements', ':-', str(helper)],

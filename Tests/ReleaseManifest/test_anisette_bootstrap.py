@@ -10,14 +10,14 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class AnisetteBootstrapTests(unittest.TestCase):
     def test_setup_finishes_before_home_becomes_ready(self):
-        source = (ROOT / 'SideKick/App/AppEnvironment.swift').read_text()
+        source = (ROOT / 'SideDock/App/AppEnvironment.swift').read_text()
         start = source[source.index('func startDatabase()'):source.index('func reloadLocalCatalogues(')]
         self.assertLess(start.index('await SigningAccountStore().applyNewestAnisetteOnFirstLaunch()'),
                         start.index('databaseState = .ready'))
 
     @unittest.skipUnless(shutil.which('swiftc'), 'Swift compiler required for bootstrap behavior tests')
     def test_first_launch_success_offline_existing_choice_and_download_race(self):
-        source = (ROOT / 'SideKick/Services/SigningAccountStore.swift').read_text()
+        source = (ROOT / 'SideDock/Services/SigningAccountStore.swift').read_text()
         method = source[source.index('    func applyNewestAnisetteOnFirstLaunch()'):source.index('    private func hasNoAnisetteChoice()')]
         fixture = r'''
 import Foundation
@@ -49,7 +49,7 @@ struct RemoteAnisetteConfigurationClient {
     var isActivelyManagingAnyApp = false
 }
 @MainActor enum AppOffloadService { static var isRunning = false }
-@MainActor enum SideKickStorageCleanup { static var hasActiveOperations = false }
+@MainActor enum SideDockStorageCleanup { static var hasActiveOperations = false }
 struct AnisetteRemoteRecord { let serverID: String; let appliedAt: Date; func save() {} }
 func debugLog(_ value: String) {}
 @MainActor final class Store {
@@ -61,7 +61,7 @@ METHOD
 }
 @main struct Main {
     @MainActor static func main() async {
-        let key = "sidekick.anisette.first-launch-newest.v1"
+        let key = "sidedock.anisette.first-launch-newest.v1"
         func reset() {
             UserDefaults.standard.removeObject(forKey: key)
             State.choice = false; State.offline = false; State.chooseWhileDownloading = false
@@ -69,7 +69,7 @@ METHOD
             SigningAccountOperationCoordinator.busy = false
             AppManager.shared.isActivelyManagingAnyApp = false
             AppOffloadService.isRunning = false
-            SideKickStorageCleanup.hasActiveOperations = false
+            SideDockStorageCleanup.hasActiveOperations = false
         }
         defer { UserDefaults.standard.removeObject(forKey: key) }
         let store = Store()
@@ -100,12 +100,12 @@ METHOD
             reset()
             AppManager.shared.isActivelyManagingAnyApp = blocker == 0
             AppOffloadService.isRunning = blocker == 1
-            SideKickStorageCleanup.hasActiveOperations = blocker == 2
+            SideDockStorageCleanup.hasActiveOperations = blocker == 2
             await store.applyNewestAnisetteOnFirstLaunch()
             precondition(State.applied == 0 && !UserDefaults.standard.bool(forKey: key))
             AppManager.shared.isActivelyManagingAnyApp = false
             AppOffloadService.isRunning = false
-            SideKickStorageCleanup.hasActiveOperations = false
+            SideDockStorageCleanup.hasActiveOperations = false
             await store.applyNewestAnisetteOnFirstLaunch()
             precondition(State.applied == 1)
         }
@@ -113,7 +113,7 @@ METHOD
     }
 }
 '''.replace('METHOD', method)
-        with tempfile.TemporaryDirectory(prefix='sidekick-anisette-') as directory:
+        with tempfile.TemporaryDirectory(prefix='sidedock-anisette-') as directory:
             path = Path(directory)
             source_path = path / 'Bootstrap.swift'
             source_path.write_text(fixture)

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class NetworkIPv4PatchTests(unittest.TestCase):
     def test_darwin_netmasks_and_live_loopback(self):
         vendor = ROOT / 'Vendor/SideStore/Dependencies/minimuxer'
-        with tempfile.TemporaryDirectory(prefix='sidekick-ipv4-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='sidedock-ipv4-') as tmp:
             target = Path(tmp)
             archive = subprocess.check_output(['git', '-C', str(vendor), 'archive', 'HEAD'])
             with tarfile.open(fileobj=io.BytesIO(archive)) as files:

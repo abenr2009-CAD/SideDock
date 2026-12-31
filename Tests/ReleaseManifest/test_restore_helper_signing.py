@@ -50,17 +50,17 @@ struct ALTApplication {
     init(cached name: String, _ id: String, _ info: [String: Any]) { executableName = name; bundleIdentifier = id; infoPlist = info }
     init?(fileURL: URL) { guard let app = Self.current else { return nil }; self = app }
 }
-enum Bundle { static let main = Host(); struct Host { let altstoreAppGroup: String? = "group.com.sidekick.app.TEAM" } }
+enum Bundle { static let main = Host(); struct Host { let altstoreAppGroup: String? = "group.com.sidedock.app.TEAM" } }
 func required(_ profiles: [Profile]) throws -> [String: [String]] {
     let fileURL = URL(fileURLWithPath: "/App.app")
     var requiredAppGroups: [String: [String]] = [:]
     BODY
     return requiredAppGroups
 }
-let group = "group.com.sidekick.app.TEAM"
+let group = "group.com.sidedock.app.TEAM"
 let id = "com.spotify.client.TEAM"
 let profile = Profile(bundleIdentifier: id, entitlements: [.appGroups: [group]])
-let helperInfo: [String: Any] = ["CFBundleExecutable": "SideBackup", "SideKickBackupAppGroup": group]
+let helperInfo: [String: Any] = ["CFBundleExecutable": "SideBackup", "SideDockBackupAppGroup": group]
 // The prepared helper has no source signature/entitlements; its staged metadata survives.
 ALTApplication.current = ALTApplication(cached: "SideBackup", id, helperInfo)
 let repaired = try required([profile])
@@ -68,11 +68,11 @@ precondition(repaired == [id: [group]])
 for profiles in [[], [Profile(bundleIdentifier: "another.app", entitlements: [.appGroups: [group]])], [Profile(bundleIdentifier: id, entitlements: [:])]] {
     do { _ = try required(profiles); preconditionFailure("Missing grant accepted") } catch OperationError.invalidParameters { }
 }
-for metadata in [["CFBundleExecutable": "SideBackup"], ["CFBundleExecutable": "SideBackup", "SideKickBackupAppGroup": "group.other"]] {
+for metadata in [["CFBundleExecutable": "SideBackup"], ["CFBundleExecutable": "SideBackup", "SideDockBackupAppGroup": "group.other"]] {
     ALTApplication.current = ALTApplication(cached: "SideBackup", id, metadata)
     do { _ = try required([profile]); preconditionFailure("Invalid metadata accepted") } catch OperationError.invalidParameters { }
 }
-ALTApplication.current = ALTApplication(cached: "Spotify", id, ["CFBundleExecutable": "Spotify", "SideKickBackupAppGroup": group])
+ALTApplication.current = ALTApplication(cached: "Spotify", id, ["CFBundleExecutable": "Spotify", "SideDockBackupAppGroup": group])
 let unrelated = try required([profile])
 precondition(unrelated.isEmpty)
 // Restore phase 2: the original app now occupies the helper's App.app path, but the

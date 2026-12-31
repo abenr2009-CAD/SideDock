@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class ExplicitPeerTests(unittest.TestCase):
     def test_selection_and_shipping_patch_composition(self):
         vendor = ROOT / 'Vendor/SideStore/Dependencies/minimuxer'
-        with tempfile.TemporaryDirectory(prefix='sidekick-explicit-peer-') as directory:
+        with tempfile.TemporaryDirectory(prefix='sidedock-explicit-peer-') as directory:
             target = Path(directory)
             archive = subprocess.check_output(['git', '-C', str(vendor), 'archive', 'HEAD'])
             with tarfile.open(fileobj=io.BytesIO(archive)) as files:

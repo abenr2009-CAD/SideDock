@@ -27,15 +27,15 @@ struct ALTApplication {
 }
 enum ALTEntitlement { static let appGroups = GroupKey(); struct GroupKey { let rawValue = "groups" } }
 extension ALTApplication {
-    init?(fileURL: URL) { self.init(bundleIdentifier: "com.sidekick.app.TEAM") }
+    init?(fileURL: URL) { self.init(bundleIdentifier: "com.sidedock.app.TEAM") }
     var provisioningProfile: Profile? { Profile(bundleIdentifier: bundleIdentifier) }
 }
 enum Bundle {
-    enum Info { static let activeBundleURL = URL(fileURLWithPath: "/SideKick.app") }
-    static let baseAltStoreAppGroupID = "group.com.sidekick.app"
+    enum Info { static let activeBundleURL = URL(fileURLWithPath: "/SideDock.app") }
+    static let baseAltStoreAppGroupID = "group.com.sidedock.app"
     static let liveContainerAppGroupID = "group.com.SideStore.SideStore"
     static var main = Host()
-    struct Host { var altstoreAppGroup: String? = "group.com.sidekick.app.TEAM" }
+    struct Host { var altstoreAppGroup: String? = "group.com.sidedock.app.TEAM" }
 }
 class Context {
     let bundleIdentifier = "com.kdt.livecontainer"
@@ -86,28 +86,28 @@ for ids in [[profile.bundleIdentifier], ["another.app.Share"], [profile.bundleId
         preconditionFailure("An invalid extension structure was accepted")
     } catch OperationError.invalidApp { }
 }
-let manager = ALTApplication(bundleIdentifier: "com.sidekick.app", entitlements: ["siri": true], isAltStoreApp: true)
+let manager = ALTApplication(bundleIdentifier: "com.sidedock.app", entitlements: ["siri": true], isAltStoreApp: true)
 let team = ALTTeam(identifier: "TEAM")
 let requests = engine.requestedEntitlements(for: manager, team: team)
 let lc = "group.com.SideStore.SideStore"
-precondition(requests["groups"] as? [String] == ["group.com.sidekick.app.TEAM", lc])
+precondition(requests["groups"] as? [String] == ["group.com.sidedock.app.TEAM", lc])
 precondition(requests["siri"] as? Bool == true)
 // An installed app's already-suffixed group is requested by its base name, so the team is added once.
-let suffixed = ALTApplication(bundleIdentifier: "com.sidekick.app", entitlements: ["groups": [lc + ".TEAM"]], isAltStoreApp: true)
-precondition(engine.requestedEntitlements(for: suffixed, team: team)["groups"] as? [String] == ["group.com.sidekick.app.TEAM", lc])
-precondition(engine.normalize(manager, ["group.com.sidekick.app"]) == ["group.com.sidekick.app.TEAM"])
-Bundle.main = Bundle.Host(altstoreAppGroup: "group.com.sidekick.app.TEAM.existing")
-precondition(engine.normalize(manager, ["group.com.sidekick.app.TEAM.existing"]) == ["group.com.sidekick.app.TEAM.existing"])
+let suffixed = ALTApplication(bundleIdentifier: "com.sidedock.app", entitlements: ["groups": [lc + ".TEAM"]], isAltStoreApp: true)
+precondition(engine.requestedEntitlements(for: suffixed, team: team)["groups"] as? [String] == ["group.com.sidedock.app.TEAM", lc])
+precondition(engine.normalize(manager, ["group.com.sidedock.app"]) == ["group.com.sidedock.app.TEAM"])
+Bundle.main = Bundle.Host(altstoreAppGroup: "group.com.sidedock.app.TEAM.existing")
+precondition(engine.normalize(manager, ["group.com.sidedock.app.TEAM.existing"]) == ["group.com.sidedock.app.TEAM.existing"])
 Bundle.main = Bundle.Host()
 context.customEntitlementsByBundleID[manager.bundleIdentifier] = ["groups": ["group.another"], "custom": true]
 let custom = engine.requestedEntitlements(for: manager, team: team)
-precondition(custom["groups"] as? [String] == ["group.another", "group.com.sidekick.app.TEAM", lc])
+precondition(custom["groups"] as? [String] == ["group.another", "group.com.sidedock.app.TEAM", lc])
 precondition(custom["custom"] as? Bool == true)
 Bundle.main = Bundle.Host(altstoreAppGroup: nil)
-precondition(engine.requestedEntitlements(for: manager, team: team)["groups"] as? [String] == ["group.another", "group.com.sidekick.app", lc])
+precondition(engine.requestedEntitlements(for: manager, team: team)["groups"] as? [String] == ["group.another", "group.com.sidedock.app", lc])
 precondition(engine.requestedEntitlements(for: ALTApplication(bundleIdentifier: "spotify"), team: team)["groups"] == nil)
 Bundle.main = Bundle.Host()
-precondition(engine.backupGroup(for: ALTTeam(identifier: "OTHERTEAM")) == "group.com.sidekick.app")
+precondition(engine.backupGroup(for: ALTTeam(identifier: "OTHERTEAM")) == "group.com.sidedock.app")
 '''.replace('PREPARE', prepare_body).replace('RESOLVE', resolved_id).replace('VALIDATOR', validator.replace('private ', '')).replace('REQUESTS', request_method.replace('private ', '')).replace('NORMALIZE', normalization)
     source = checkout / 'SigningRepairFixture.swift'
     source.write_text(fixture)

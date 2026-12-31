@@ -2,19 +2,19 @@
 import PackageDescription
 
 let package = Package(
-    name: "SideKickCore",
+    name: "SideDockCore",
     platforms: [.macOS(.v13)],
-    products: [.library(name: "SideKickCore", targets: ["SideKickCore"])],
+    products: [.library(name: "SideDockCore", targets: ["SideDockCore"])],
     targets: [
-        .target(name: "SideKickCore", path: "SideKick", exclude: [
+        .target(name: "SideDockCore", path: "SideDock", exclude: [
             "App", "Assets.xcassets", "Brand", "Components", "DesignSystem", "ViewModels", "Views", "Info.plist",
             "Services/AppSharingService.swift", "Services/DailyRefreshShortcut.swift", "Services/ExpirationNotificationScheduler.swift",
             "Services/GitHubCredentialStore.swift", "Services/GitHubUpdateDownloadStore.swift", "Services/GitHubUpdateNotificationScheduler.swift",
             "Services/GitHubUpdateScanner.swift", "Services/GitHubUpdateService.swift", "Services/IPAImportStore.swift", "Services/LocalVPNService.swift",
-            "Services/PairingSetupImporter.swift", "Services/ProgressFileDownload.swift", "Services/SideKickCertificateExport.swift",
-            "Services/SideKickDataDirectory.swift", "Services/SideKickLogStorage.swift", "Services/SideKickStorageUsage.swift",
+            "Services/PairingSetupImporter.swift", "Services/ProgressFileDownload.swift", "Services/SideDockCertificateExport.swift",
+            "Services/SideDockDataDirectory.swift", "Services/SideDockLogStorage.swift", "Services/SideDockStorageUsage.swift",
             "Services/SideStoreOperationService.swift", "Services/SigningAccountStore.swift", "Services/SigningExpiry.swift",
-            "Services/AppOffloadService.swift", "Services/SideKickDiagnostics.swift",
+            "Services/AppOffloadService.swift", "Services/SideDockDiagnostics.swift",
             "Services/IPAImportDownloadStore.swift", "Services/RefreshFailureReport.swift", "Services/UpdateSuccessRecord.swift",
             "Services/LiveContainerSharedAccess.swift",
             "Services/UpdateSigningIdentityStore.swift", "Services/NativeInstallReplacementReview.swift", "Services/StandaloneCertificateSigning.swift", "Services/GitHubAccountSession.swift", "Services/ManagedStorageFiles.swift"
@@ -23,7 +23,7 @@ let package = Package(
             "Models/ImportedIPA.swift",
             "Models/UpdateSigningIdentity.swift",
             "Models/ImportedCertificateCatalog.swift",
-            "Models/SideKickTransferIdentifiers.swift",
+            "Models/SideDockTransferIdentifiers.swift",
             "Models/LiveContainerModels.swift",
             "Models/GitHubUpdateConfiguration.swift",
             "Services/GitHubHistoryClient.swift",
@@ -46,11 +46,11 @@ let package = Package(
             "Services/LiveContainerStore.swift",
             "Services/LiveContainerSharedStorage.swift",
             "Services/GitHubUpdateConfigurationStore.swift",
-            "Services/SideKickStorageCleanup.swift",
+            "Services/SideDockStorageCleanup.swift",
             "Services/MachODylibInserter.swift",
             "Services/NowPlayingHandoff.swift"
         ]),
-        .testTarget(name: "SideKickCoreTests", dependencies: ["SideKickCore"], path: "Tests/SideKickCoreTests")
+        .testTarget(name: "SideDockCoreTests", dependencies: ["SideDockCore"], path: "Tests/SideDockCoreTests")
     ],
     swiftLanguageModes: [.v5]
 )

@@ -24,7 +24,7 @@ class HelperPackagingTests(unittest.TestCase):
             shutil.copyfile('/usr/bin/true', app / 'SideBackup')
             (app / 'SideBackup').chmod(0o755)
             (app / 'Info.plist').write_bytes(plistlib.dumps({
-                'CFBundleExecutable': 'SideBackup', 'CFBundleIdentifier': 'com.sidekick.transfer-fixture',
+                'CFBundleExecutable': 'SideBackup', 'CFBundleIdentifier': 'com.sidedock.transfer-fixture',
                 'CFBundlePackageType': 'APPL', 'CFBundleVersion': '1',
             }))
             ipa = root / 'SideBackup.ipa'
@@ -34,7 +34,7 @@ class HelperPackagingTests(unittest.TestCase):
             subprocess.run(['ditto', '-x', '-k', str(ipa), str(unpacked)], check=True)
             result = subprocess.run(['codesign', '--display', '--entitlements', ':-', str(unpacked / 'Payload/SideBackup.app')],
                                     check=True, stdout=subprocess.PIPE)
-            self.assertEqual(plistlib.loads(result.stdout)['com.apple.security.application-groups'], ['group.com.sidekick.transfer'])
+            self.assertEqual(plistlib.loads(result.stdout)['com.apple.security.application-groups'], ['group.com.sidedock.transfer'])
 
     def test_workflow_preserves_embedded_helper_group_request_before_packaging(self):
         workflow = (ROOT / '.github/workflows/ios-build.yml').read_text()
@@ -68,11 +68,11 @@ class HelperPackagingTests(unittest.TestCase):
                                 if file.is_file(): archive.write(file, file.relative_to(payload.parent))
                 elif '--entitlements' in args and '--sign' in args:
                     request = plistlib.loads(Path(args[args.index('--entitlements') + 1]).read_bytes())
-                    self.assertEqual(request, {module.GROUP_KEY: ['group.com.sidekick.transfer']})
+                    self.assertEqual(request, {module.GROUP_KEY: ['group.com.sidedock.transfer']})
                     binary = Path(args[-1]) / 'SideBackup'
                     binary.write_bytes(b'signed-fixture')
                 else:
-                    return subprocess.CompletedProcess(args, 0, stdout=plistlib.dumps({module.GROUP_KEY: ['group.com.sidekick.transfer']}))
+                    return subprocess.CompletedProcess(args, 0, stdout=plistlib.dumps({module.GROUP_KEY: ['group.com.sidedock.transfer']}))
                 return subprocess.CompletedProcess(args, 0, stdout=b'')
 
             with patch.object(module.subprocess, 'run', side_effect=command):

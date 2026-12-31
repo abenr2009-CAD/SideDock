@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class StandaloneCertificateTests(unittest.TestCase):
     def test_no_login_or_account_certificate_mutation_in_certificate_scope(self):
-        source = (ROOT / 'SideKick/Services/StandaloneCertificateSigning.swift').read_text(encoding='utf-8')
+        source = (ROOT / 'SideDock/Services/StandaloneCertificateSigning.swift').read_text(encoding='utf-8')
         for forbidden in ['AuthManager', 'setActiveCertificate', 'Account(', 'withAccount(']:
             self.assertNotIn(forbidden, source)
         self.assertIn('SigningAccountOperationCoordinator.acquire()', source)
@@ -17,7 +17,7 @@ class StandaloneCertificateTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('swiftc'), 'Requires Swift compiler')
     def test_actual_certificate_scope_releases_identity_and_gate_on_every_exit(self):
-        source = (ROOT / 'SideKick/Services/StandaloneCertificateSigning.swift').read_text(encoding='utf-8')
+        source = (ROOT / 'SideDock/Services/StandaloneCertificateSigning.swift').read_text(encoding='utf-8')
         source = source.replace('import CoreData', '').replace('import SideSign', '')
         fixture = r"""
 import Foundation
@@ -97,7 +97,7 @@ enum Probe: Error { case failure }
     }
 }
 """
-        with tempfile.TemporaryDirectory(prefix='sidekick-accountless-scope-') as directory:
+        with tempfile.TemporaryDirectory(prefix='sidedock-accountless-scope-') as directory:
             path = Path(directory) / 'Scope.swift'
             path.write_text(source + fixture, encoding='utf-8')
             binary = Path(directory) / 'scope'

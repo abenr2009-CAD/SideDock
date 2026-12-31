@@ -12,7 +12,7 @@ source = source.replace(anchor, """        let authTeam = try await AuthManager.
 path.write_text(source, encoding="utf-8")
 
 # Read one exact bundle ID from installation_proxy, including apps installed
-# outside SideKick. Query errors remain errors, never "not installed".
+# outside SideDock. Query errors remain errors, never "not installed".
 root = Path(sys.argv[1])
 mini = root / "Dependencies/minimuxer"
 def edit(path, anchor, replacement):
@@ -28,7 +28,7 @@ edit(mini / "DeviceGateway/DeviceGatewayAPI.swift",
 edit(mini / "DeviceGateway/DeviceGatewayAPI.swift", "public extension DeviceGatewayAPI {",
      """public extension DeviceGatewayAPI {
     func lookupInstalledAppName(bundleId: String) async throws -> String? {
-        throw NSError(domain: "SideKick.InstallationLookup", code: 1,
+        throw NSError(domain: "SideDock.InstallationLookup", code: 1,
             userInfo: [NSLocalizedDescriptionKey: "This device gateway does not support checking installed apps."])
     }
 """)

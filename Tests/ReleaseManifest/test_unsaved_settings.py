@@ -5,9 +5,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class UnsavedSettingsIntegrationTests(unittest.TestCase):
     def test_explicit_save_pages_and_tab_navigation_are_guarded(self):
-        pages = (ROOT / 'SideKick/Views/Settings/SideStoreSettingsPages.swift').read_text(encoding='utf-8')
-        tokens = (ROOT / 'SideKick/Views/Settings/GitHubAccountSettingsView.swift').read_text(encoding='utf-8')
-        root = (ROOT / 'SideKick/Views/Root/ContentView.swift').read_text(encoding='utf-8')
+        pages = (ROOT / 'SideDock/Views/Settings/SideStoreSettingsPages.swift').read_text(encoding='utf-8')
+        tokens = (ROOT / 'SideDock/Views/Settings/GitHubAccountSettingsView.swift').read_text(encoding='utf-8')
+        root = (ROOT / 'SideDock/Views/Root/ContentView.swift').read_text(encoding='utf-8')
         self.assertEqual(pages.count('.guardUnsavedSettings('), 2)
         self.assertIn('.guardUnsavedSettings(', tokens)
         self.assertIn('unsavedSettings.requestNavigation', root)

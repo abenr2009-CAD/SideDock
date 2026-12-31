@@ -1,4 +1,4 @@
-"""Keep the native backup engine, with SideKick group routing, UI and progress."""
+"""Keep the native backup engine, with SideDock group routing, UI and progress."""
 from pathlib import Path
 import sys
 
@@ -20,15 +20,15 @@ edit("SideStore/Core/Operations/PipelineOperations/StageBackupAppOperation.swift
         }''',
      '''        guard let backupGroup = Bundle.main.altstoreAppGroup,
               FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: backupGroup) != nil else {
-            throw OperationError.invalidParameters("SideKick's shared backup storage is unavailable. Reinstall SideKick with App Group support before offloading.")
+            throw OperationError.invalidParameters("SideDock's shared backup storage is unavailable. Reinstall SideDock with App Group support before offloading.")
         }
         // The helper adopts the target app's bundle ID, not the store's identity.
-        updates["SideKickBackupAppGroup"] = backupGroup
+        updates["SideDockBackupAppGroup"] = backupGroup
         if !targetAppGroups.contains(backupGroup) { targetAppGroups.append(backupGroup) }''')
 
 edit("Shared/Extensions/Bundle+AltStore.swift",
      '        let appGroup = self.appGroups.first { $0.contains(Bundle.baseAltStoreAppGroupID) }',
-     '''        if let expected = self.object(forInfoDictionaryKey: "SideKickBackupAppGroup") as? String {
+     '''        if let expected = self.object(forInfoDictionaryKey: "SideDockBackupAppGroup") as? String {
             // Metadata never grants access: the signed executable must grant it.
             return self.appGroups.contains(expected) ? expected : nil
         }
@@ -36,10 +36,10 @@ edit("Shared/Extensions/Bundle+AltStore.swift",
 
 edit("SideStore/Core/Operations/PipelineOperations/FetchProvisioningProfilesOperation.swift",
      '        // Currently Build.xconfig for debug appends suffix as TEAMID already',
-     '''        if targetAppBundle.infoPlist["SideKickBackupAppGroup"] as? String == groupIdentifier {
+     '''        if targetAppBundle.infoPlist["SideDockBackupAppGroup"] as? String == groupIdentifier {
             guard Bundle.main.appGroups.contains(groupIdentifier),
                   ALTApplication(fileURL: Bundle.Info.activeBundleURL)?.provisioningProfile?.teamIdentifier == team.identifier else {
-                throw OperationError.invalidParameters("Offloading requires the app and SideKick to use the same signing team and shared backup group.")
+                throw OperationError.invalidParameters("Offloading requires the app and SideDock to use the same signing team and shared backup group.")
             }
             // This is an existing signed store group. Do not append the team twice.
             return groupIdentifier
@@ -48,28 +48,28 @@ edit("SideStore/Core/Operations/PipelineOperations/FetchProvisioningProfilesOper
 
 edit("SideBackup/ConsoleLog.swift",
      'throw SideBackupError.appGroupNotConfigured(expected: Bundle.baseAltStoreAppGroupID)',
-     'throw SideBackupError.appGroupNotConfigured(expected: Bundle.main.object(forInfoDictionaryKey: "SideKickBackupAppGroup") as? String ?? Bundle.baseAltStoreAppGroupID)')
+     'throw SideBackupError.appGroupNotConfigured(expected: Bundle.main.object(forInfoDictionaryKey: "SideDockBackupAppGroup") as? String ?? Bundle.baseAltStoreAppGroupID)')
 edit("SideBackup/ConsoleLog.swift",
      'SideBackup was likely not resigned with the SideStore App Group entitlement.',
-     "SideKick's backup helper is missing its shared backup permission.")
+     "SideDock's backup helper is missing its shared backup permission.")
 
 edit("SideStore/Core/Operations/PipelineOperations/ResignAppOperation.swift",
      '        self.debugLog("[ResignAppOperation] Resigned app',
-     '''        // Imported certificates may lack App Groups; SideKick warns before that re-sign.
+     '''        // Imported certificates may lack App Groups; SideDock warns before that re-sign.
         if resignedAppBundle.isAltStoreApp, self.context.overrideSigningCertificate == nil {
             let groups = resignedAppBundle.entitlements[.appGroups] as? [String] ?? []
             let existingGroup = Bundle.main.altstoreAppGroup
             guard groups.contains(where: { $0.contains(Bundle.baseAltStoreAppGroupID) }),
                   existingGroup.map({ groups.contains($0) }) ?? true else {
-                throw OperationError.invalidParameters("SideKick's update is missing its shared backup permission. The installed app has not been replaced. Use a SideKick build that preserves App Groups.")
+                throw OperationError.invalidParameters("SideDock's update is missing its shared backup permission. The installed app has not been replaced. Use a SideDock build that preserves App Groups.")
             }
         }
         // Foundation caches Bundle per path. Restore reuses App.app for the original app,
         // so a cached executableName can still report the helper. Use the fresh Info.plist.
         if resignedAppBundle.infoPlist["CFBundleExecutable"] as? String == "SideBackup" {
-            guard let expected = resignedAppBundle.infoPlist["SideKickBackupAppGroup"] as? String,
+            guard let expected = resignedAppBundle.infoPlist["SideDockBackupAppGroup"] as? String,
                   (resignedAppBundle.entitlements[.appGroups] as? [String] ?? []).contains(expected) else {
-                throw OperationError.invalidParameters("The backup helper was signed without SideKick's shared backup group. The native app has not been replaced.")
+                throw OperationError.invalidParameters("The backup helper was signed without SideDock's shared backup group. The native app has not been replaced.")
             }
         }
         self.debugLog("[ResignAppOperation] Resigned app''')
@@ -86,15 +86,15 @@ for name in ["activate", "deactivate", "restore"]:
 edit("SideStore/Core/Operations/PipelineExecutor.swift",
      '        for pipelineStep in pipelineSteps {',
      '''        for pipelineStep in pipelineSteps {
-            NotificationCenter.default.post(name: Notification.Name("SideKick.pipelineStep"), object: nil,
+            NotificationCenter.default.post(name: Notification.Name("SideDock.pipelineStep"), object: nil,
                 userInfo: ["appID": operation.bundleIdentifier, "step": String(describing: pipelineStep.step)])''')
 
 (root / "SideBackup/ContentView.swift").write_text(
-    (repo / "scripts/templates/SideKickBackupView.swift").read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
-print("Installed SideKick backup group routing, helper interface and pipeline progress")
+    (repo / "scripts/templates/SideDockBackupView.swift").read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+print("Installed SideDock backup group routing, helper interface and pipeline progress")
 
 # Ordinary app installs must commit their new identity/status only after iOS
-# accepts the replacement. The legacy path remains for SideKick's self-staging
+# accepts the replacement. The legacy path remains for SideDock's self-staging
 # and for the temporary backup helper, which have separate recovery rules.
 edit("SideStore/Core/Operations/PipelineOperations/InstallAppOperation.swift",
      '        let (installedApp, isDifferentSideStore, bundleID, isSelfReinstall, isSideBackup) = try await backgroundContext.perform {',

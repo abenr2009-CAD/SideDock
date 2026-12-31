@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class CertificateRecoveryTests(unittest.TestCase):
     def test_shipping_signer_keeps_explicit_profiles_compatible(self):
         relative = 'Sources/CodeSigning/CodeSignerAPI.swift'
-        with tempfile.TemporaryDirectory(prefix='sidekick-profile-identity-') as directory:
+        with tempfile.TemporaryDirectory(prefix='sidedock-profile-identity-') as directory:
             root = Path(directory)
             source = root / relative
             source.parent.mkdir(parents=True)
@@ -43,8 +43,8 @@ BLOCK
         precondition(second == "OLDPREFIX.com.spotify.client")
         let third = try identity("OLDPREFIX.com.spotify.client", "com.spotify.client")
         precondition(third == "OLDPREFIX.com.spotify.client")
-        let fixed = try identity("TEAM.com.sidekick.app", "com.spotify.client")
-        precondition(fixed == "TEAM.com.sidekick.app")
+        let fixed = try identity("TEAM.com.sidedock.app", "com.spotify.client")
+        precondition(fixed == "TEAM.com.sidedock.app")
 
         print("Per-app signing identity regression passed")
     }
@@ -57,19 +57,19 @@ BLOCK
             subprocess.run([str(binary)], check=True)
 
     def test_false_offload_restore_does_not_require_shared_backup_helper(self):
-        source = (ROOT / 'SideKick/Services/AppOffloadService.swift').read_text(encoding='utf-8')
+        source = (ROOT / 'SideDock/Services/AppOffloadService.swift').read_text(encoding='utf-8')
         self.assertIn('let recoverBinary = restoring && !hasBackup', source)
         self.assertIn('func forgetSavedApp()', source)
 
     def test_cross_team_resign_is_rejected_before_installation(self):
-        source = (ROOT / 'SideKick/Services/SideStoreOperationService.swift').read_text(encoding='utf-8')
+        source = (ROOT / 'SideDock/Services/SideStoreOperationService.swift').read_text(encoding='utf-8')
         resign = source[source.index('    private func performResign('):source.index('    /// Whether the certificate')]
         self.assertIn('SigningIdentityPolicy.validateResign', resign)
         self.assertLess(resign.index('SigningIdentityPolicy.validateResign'), resign.index('LocalVPNService.shared.acquire'))
 
     def test_reminders_are_armed_without_shortcut_and_success_reschedules(self):
-        source = (ROOT / 'SideKick/Services/ExpirationNotificationScheduler.swift').read_text(encoding='utf-8')
+        source = (ROOT / 'SideDock/Services/ExpirationNotificationScheduler.swift').read_text(encoding='utf-8')
         self.assertIn('await DailyRefreshReminderScheduler.update()', source)
-        shortcut = (ROOT / 'SideKick/Services/DailyRefreshShortcut.swift').read_text(encoding='utf-8')
+        shortcut = (ROOT / 'SideDock/Services/DailyRefreshShortcut.swift').read_text(encoding='utf-8')
         self.assertIn('await DailyRefreshReminderScheduler.recordSuccess()', shortcut)
         self.assertNotIn('await report.notifyIfNeeded()', shortcut)

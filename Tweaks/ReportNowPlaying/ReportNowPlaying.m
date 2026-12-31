@@ -1,13 +1,13 @@
 //
 //  ReportNowPlaying.m
 //
-//  A small library SideKick injects into an app when "Reopen This App from SideKick" is on.
+//  A small library SideDock injects into an app when "Reopen This App from SideDock" is on.
 //  While the app is playing, this writes a note (the app's bundle id, a URL scheme to reopen
 //  it, and the time) to the shared keychain. Apps signed with the same single-App-ID
-//  certificate share that application-identifier access group, so the matching SideKick copy
-//  can read the note when a Now Playing tap opens SideKick instead of the app.
+//  certificate share that application-identifier access group, so the matching SideDock copy
+//  can read the note when a Now Playing tap opens SideDock instead of the app.
 //
-//  iOS tells SideKick nothing about such a tap, so the note's freshness is what stands in for
+//  iOS tells SideDock nothing about such a tap, so the note's freshness is what stands in for
 //  "this app is playing right now": it is refreshed on a timer while playing and deleted as
 //  soon as playback stops.
 //
@@ -28,12 +28,12 @@ static BOOL gInstalled = NO;
 static BOOL gPlaying = NO;
 static NSTimeInterval gLastWrite = 0;
 
-// The shared keychain access group SideKick wrote into the bundle at signing time. All apps
+// The shared keychain access group SideDock wrote into the bundle at signing time. All apps
 // signed with the same single-App-ID profile share this group (their application-identifier),
-// which is the only group SideKick and the app both reach.
+// which is the only group SideDock and the app both reach.
 static NSString *SKKeychainAccessGroup(void)
 {
-    NSURL *url = [[NSBundle mainBundle] URLForResource:@"SideKickNowPlaying" withExtension:@"plist"];
+    NSURL *url = [[NSBundle mainBundle] URLForResource:@"SideDockNowPlaying" withExtension:@"plist"];
     if (url == nil) { return nil; }
     NSDictionary *config = [NSDictionary dictionaryWithContentsOfURL:url];
     NSString *group = config[@"keychainGroup"];
@@ -49,9 +49,9 @@ static NSString *SKPreferredURLScheme(void)
         NSArray *schemes = type[@"CFBundleURLSchemes"];
         if ([schemes isKindOfClass:[NSArray class]]) {
             for (NSString *scheme in schemes) {
-                // Skip the routing scheme SideKick adds to every app it signs.
+                // Skip the routing scheme SideDock adds to every app it signs.
                 if ([scheme isKindOfClass:[NSString class]] && scheme.length > 0 &&
-                    ![scheme hasPrefix:@"sidestore"] && ![scheme hasPrefix:@"sidekick"]) {
+                    ![scheme hasPrefix:@"sidestore"] && ![scheme hasPrefix:@"sidedock"]) {
                     return scheme;
                 }
             }
@@ -64,7 +64,7 @@ static NSMutableDictionary *SKQueryForGroup(NSString *group)
 {
     NSMutableDictionary *query = [@{
         (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
-        (__bridge id)kSecAttrService: @"com.sidekick.nowplaying",
+        (__bridge id)kSecAttrService: @"com.sidedock.nowplaying",
         (__bridge id)kSecAttrAccount: @"current",
     } mutableCopy];
     if (group != nil) { query[(__bridge id)kSecAttrAccessGroup] = group; }
@@ -86,9 +86,9 @@ static void SKDeleteFromGroup(NSString *group)
     SecItemDelete((__bridge CFDictionaryRef)SKQueryForGroup(group));
 }
 
-/// Writes the note while playing, or removes it so SideKick stops offering a stopped app.
+/// Writes the note while playing, or removes it so SideDock stops offering a stopped app.
 /// Written to the named group and this app's default group; only groups the app's signature
-/// permits will succeed, and SideKick reads whichever one lands.
+/// permits will succeed, and SideDock reads whichever one lands.
 static void SKPublish(BOOL playing, BOOL force)
 {
     if (!playing) {
@@ -137,7 +137,7 @@ static BOOL SKIsPlaying(NSDictionary *info)
     return YES;
 }
 
-/// Keeps the note's timestamp current while playing, so SideKick can treat a fresh note as
+/// Keeps the note's timestamp current while playing, so SideDock can treat a fresh note as
 /// "playing right now" rather than guessing from a long staleness window.
 static void SKStartRefreshTimer(void)
 {

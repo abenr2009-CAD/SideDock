@@ -48,12 +48,12 @@ class HostEntitlementTests(unittest.TestCase):
 
     def test_host_keeps_groups_and_never_requests_vpn_permissions(self):
         module = self.module()
-        configured = plistlib.loads((ROOT / 'SideKick/Host.entitlements').read_bytes())
-        self.assertEqual(configured[GROUP], ['group.com.sidekick.app', 'group.com.SideStore.SideStore'])
+        configured = plistlib.loads((ROOT / 'SideDock/Host.entitlements').read_bytes())
+        self.assertEqual(configured[GROUP], ['group.com.sidedock.app', 'group.com.SideStore.SideStore'])
         for key in VPN_KEYS:
-            self.assertNotIn(key, configured, 'SideKick uses LocalDevVPN; it must not request VPN permissions')
+            self.assertNotIn(key, configured, 'SideDock uses LocalDevVPN; it must not request VPN permissions')
         # Additional permission requests must survive without another allowlist.
-        configured['keychain-access-groups'] = ['TEAM.com.sidekick.app']
+        configured['keychain-access-groups'] = ['TEAM.com.sidedock.app']
         configured['com.apple.developer.siri'] = True
         self.assertEqual(module.requests(configured), configured)
         with self.assertRaisesRegex(ValueError, 'App Group'):
@@ -64,17 +64,17 @@ class HostEntitlementTests(unittest.TestCase):
     def test_workflow_verifies_the_final_archive_before_upload(self):
         workflow = (ROOT / '.github/workflows/ios-build.yml').read_text()
         self.assertNotIn('plistlib.dumps({})', workflow)
-        self.assertNotIn('SideKick-vpn-unsigned', workflow, 'The built-in VPN variant was removed')
-        self.assertIn('host-entitlements.py prepare SideKick/Host.entitlements', workflow)
-        call = 'host-entitlements.py verify artifacts/SideKick-unsigned.ipa'
+        self.assertNotIn('SideDock-vpn-unsigned', workflow, 'The built-in VPN variant was removed')
+        self.assertIn('host-entitlements.py prepare SideDock/Host.entitlements', workflow)
+        call = 'host-entitlements.py verify artifacts/SideDock-unsigned.ipa'
         self.assertIn(call, workflow)
         self.assertLess(workflow.index(call), workflow.index('- name: Upload IPA artifact'))
 
     def test_packaged_ipa_inspection_rejects_missing_or_changed_permissions(self):
         module = self.module()
-        expected = {GROUP: ['group.com.sidekick.app', 'group.com.SideStore.SideStore'], 'com.apple.developer.siri': True}
+        expected = {GROUP: ['group.com.sidedock.app', 'group.com.SideStore.SideStore'], 'com.apple.developer.siri': True}
         with tempfile.TemporaryDirectory() as directory:
-            ipa = Path(directory) / 'SideKick.ipa'
+            ipa = Path(directory) / 'SideDock.ipa'
             with zipfile.ZipFile(ipa, 'w') as archive:
                 archive.writestr('Payload/SideStore.app/Info.plist', plistlib.dumps({'CFBundleExecutable': 'SideStore'}))
                 archive.writestr('Payload/SideStore.app/SideStore', b'fixture')
@@ -102,7 +102,7 @@ class HostEntitlementTests(unittest.TestCase):
             source = Path(directory) / 'SigningFixture.swift'
             source.write_text('''import Foundation
 struct Profile { let entitlements: [String: Any]; let teamIdentifier: String }
-struct App { let bundleIdentifier = "com.sidekick.app.TEAM"; let entitlements: [String: Any] }
+struct App { let bundleIdentifier = "com.sidedock.app.TEAM"; let entitlements: [String: Any] }
 enum SignerError: Error { case invalidApp(cause: String) }
 func verboseLog(_ value: String) {}
 func debugLog(_ value: String) {}
@@ -113,20 +113,20 @@ func filter(_ app: App, _ matchedProfile: Profile, requiredAppGroups: [String: [
 let group = "com.apple.security.application-groups"
 let siri = "com.apple.developer.siri"
 let vpn = "com.apple.developer.networking.networkextension"
-let profile = Profile(entitlements: [group: ["group.com.sidekick.app.TEAM"], siri: true, vpn: ["packet-tunnel-provider"]], teamIdentifier: "TEAM")
-let result = try filter(App(entitlements: [group: ["group.com.sidekick.app"], siri: true]), profile)
-precondition(result[group] as? [String] == ["group.com.sidekick.app.TEAM"])
+let profile = Profile(entitlements: [group: ["group.com.sidedock.app.TEAM"], siri: true, vpn: ["packet-tunnel-provider"]], teamIdentifier: "TEAM")
+let result = try filter(App(entitlements: [group: ["group.com.sidedock.app"], siri: true]), profile)
+precondition(result[group] as? [String] == ["group.com.sidedock.app.TEAM"])
 precondition(result[siri] as? Bool == true)
 precondition(result[vpn] == nil)
 let broken = try filter(App(entitlements: [:]), profile)
 precondition(broken[group] == nil) // reproduces the old empty-packaging failure
-let repaired = try filter(App(entitlements: [siri: true]), profile, requiredAppGroups: ["com.sidekick.app.TEAM": ["group.com.sidekick.app.TEAM"]])
-precondition(repaired[group] as? [String] == ["group.com.sidekick.app.TEAM"])
+let repaired = try filter(App(entitlements: [siri: true]), profile, requiredAppGroups: ["com.sidedock.app.TEAM": ["group.com.sidedock.app.TEAM"]])
+precondition(repaired[group] as? [String] == ["group.com.sidedock.app.TEAM"])
 precondition(repaired[siri] as? Bool == true)
-let unrelated = try filter(App(entitlements: [:]), profile, requiredAppGroups: ["another.app": ["group.com.sidekick.app.TEAM"]])
+let unrelated = try filter(App(entitlements: [:]), profile, requiredAppGroups: ["another.app": ["group.com.sidedock.app.TEAM"]])
 precondition(unrelated[group] == nil)
 do {
-    _ = try filter(App(entitlements: [:]), profile, requiredAppGroups: ["com.sidekick.app.TEAM": ["group.not.authorized"]])
+    _ = try filter(App(entitlements: [:]), profile, requiredAppGroups: ["com.sidedock.app.TEAM": ["group.not.authorized"]])
     preconditionFailure("An unprovisioned group was accepted")
 } catch SignerError.invalidApp { }
 '''.replace('BODY', body))
@@ -137,7 +137,7 @@ do {
     @unittest.skipUnless(sys.platform == 'darwin', 'Actual Mach-O signing requires macOS')
     def test_actual_packaged_ipa_signature_preserves_permissions(self):
         module = self.module()
-        source = plistlib.loads((ROOT / 'SideKick/Host.entitlements').read_bytes())
+        source = plistlib.loads((ROOT / 'SideDock/Host.entitlements').read_bytes())
         source['com.apple.developer.siri'] = True
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -146,14 +146,14 @@ do {
             shutil.copyfile('/usr/bin/true', app / 'SideStore')
             (app / 'SideStore').chmod(0o755)
             (app / 'Info.plist').write_bytes(plistlib.dumps({
-                'CFBundleExecutable': 'SideStore', 'CFBundleIdentifier': 'com.sidekick.app',
+                'CFBundleExecutable': 'SideStore', 'CFBundleIdentifier': 'com.sidedock.app',
                 'CFBundlePackageType': 'APPL', 'CFBundleVersion': '1',
             }))
             expected = module.requests(source)
             request = root / 'requests.plist'
             request.write_bytes(plistlib.dumps(expected))
             subprocess.run(['codesign', '--force', '--sign', '-', '--entitlements', str(request), str(app)], check=True)
-            ipa = root / 'SideKick.ipa'
+            ipa = root / 'SideDock.ipa'
             subprocess.run(['ditto', '-c', '-k', '--keepParent', str(root / 'Payload'), str(ipa)], check=True)
             module.verify(ipa, expected)
 

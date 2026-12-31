@@ -80,9 +80,9 @@
 +        // and restore re-stages the original app at the same App.app path the helper used.
 +        if let app = ALTApplication(fileURL: fileURL), app.infoPlist["CFBundleExecutable"] as? String == "SideBackup" {
 +            let grants = profiles.first(where: { $0.bundleIdentifier == app.bundleIdentifier })?.entitlements[.appGroups] as? [String] ?? []
-+            guard let expected = app.infoPlist["SideKickBackupAppGroup"] as? String,
++            guard let expected = app.infoPlist["SideDockBackupAppGroup"] as? String,
 +                  expected == Bundle.main.altstoreAppGroup, grants.contains(expected) else {
-+                throw OperationError.invalidParameters("The restore helper's signing profile must grant SideKick's existing shared backup group. Use the same signing team. The backup and installed app have not been changed.")
++                throw OperationError.invalidParameters("The restore helper's signing profile must grant SideDock's existing shared backup group. Use the same signing team. The backup and installed app have not been changed.")
 +            }
 +            // Preparation removes the old signature. Restore its exact authorized request
 +            // under the helper's adopted app ID, without granting it to unrelated apps.
@@ -95,9 +95,9 @@
 +                $0 == Bundle.baseAltStoreAppGroupID || $0.hasPrefix(Bundle.baseAltStoreAppGroupID + ".")
 +            }
 +            guard !backup.isEmpty, backup.allSatisfy({ grants.contains($0) }) else {
-+                throw OperationError.invalidParameters("The signing profile does not grant SideKick's shared backup group. Use the same signing team and a profile with App Groups enabled. The installed app has not been replaced.")
++                throw OperationError.invalidParameters("The signing profile does not grant SideDock's shared backup group. Use the same signing team and a profile with App Groups enabled. The installed app has not been replaced.")
 +            }
-+            // Optional: lets SideKick list LiveContainer's shared apps. Never required.
++            // Optional: lets SideDock list LiveContainer's shared apps. Never required.
 +            let required = backup + grants.filter { $0.hasPrefix(Bundle.liveContainerAppGroupID + ".") && !backup.contains($0) }
 +            // Older retained sources can lack the request even when the live app has it.
 +            // Pass only the exact manager bundle's profile-authorized backup groups.
@@ -177,7 +177,7 @@
  
 +        if targetAppBundle.isAltStoreApp, groupIdentifier == Bundle.main.altstoreAppGroup {
 +            guard ALTApplication(fileURL: Bundle.Info.activeBundleURL)?.provisioningProfile?.teamIdentifier == team.identifier else {
-+                throw OperationError.invalidParameters("Re-signing SideKick must keep its signing team to preserve shared backup access.")
++                throw OperationError.invalidParameters("Re-signing SideDock must keep its signing team to preserve shared backup access.")
 +            }
 +            return groupIdentifier
 +        }
@@ -191,8 +191,8 @@
  {
      // @livecontainer
 -    @objc dynamic static let baseAltStoreAppGroupID = "group." + Bundle.Info.appbundleIdentifier
-+    @objc dynamic static let baseAltStoreAppGroupID = "group.com.sidekick.app"
-+    // LiveContainer keeps shared apps in the store's group; SideKick only reads it.
++    @objc dynamic static let baseAltStoreAppGroupID = "group.com.sidedock.app"
++    // LiveContainer keeps shared apps in the store's group; SideDock only reads it.
 +    static let liveContainerAppGroupID = "group.com.SideStore.SideStore"
  
      var appGroups: [String] {
@@ -202,6 +202,6 @@
          let matchesAltStoreBundle = !altstoreID.isEmpty && self == altstoreID
          
 -        return matchesActiveBundle || matchesAltStoreBundle
-+        return matchesActiveBundle || matchesAltStoreBundle || self == "com.sidekick.app"
++        return matchesActiveBundle || matchesAltStoreBundle || self == "com.sidedock.app"
      }
  }

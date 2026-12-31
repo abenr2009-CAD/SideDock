@@ -1,7 +1,7 @@
 //
 //  SuppressNowPlaying.m
 //
-//  A small library SideKick injects into an app when "Hide from Now Playing" is on.
+//  A small library SideDock injects into an app when "Hide from Now Playing" is on.
 //  It stops the app publishing Now Playing metadata, so iOS drops it from the lock screen
 //  and the Dynamic Island. Audio playback itself is untouched; only the system media
 //  surface and its remote controls go away. Needs device testing.

@@ -14,8 +14,8 @@ index e7fa6d61..35f2cc35 100644
          let dbContext = self.getValidDbContext(dbBackgroundContext ?? context?.dbBackgroundContext)
  
          let app = self.resolveApp(for: target)
-+        // SideKick passes a bundle ID to keep an imported-certificate install apart from an
-+        // App Store copy, or to update a SideKick copy that runs under its own ID.
++        // SideDock passes a bundle ID to keep an imported-certificate install apart from an
++        // App Store copy, or to update a SideDock copy that runs under its own ID.
          return self.pipelineRunner.performSingleOperation(
 -            .install(app),
 +            .install(app, customBundleIdentifier: customBundleIdentifier),
@@ -76,9 +76,9 @@ index c5c4b55e..8de4c9de 100644
          if let app = ALTApplication(fileURL: fileURL), app.infoPlist["CFBundleExecutable"] as? String == "SideBackup" {
 -            let grants = profiles.first(where: { $0.bundleIdentifier == app.bundleIdentifier })?.entitlements[.appGroups] as? [String] ?? []
 +            let grants = Self.profile(in: profiles, for: app.bundleIdentifier)?.entitlements[.appGroups] as? [String] ?? []
-             guard let expected = app.infoPlist["SideKickBackupAppGroup"] as? String,
+             guard let expected = app.infoPlist["SideDockBackupAppGroup"] as? String,
                    expected == Bundle.main.altstoreAppGroup, grants.contains(expected) else {
-                 throw OperationError.invalidParameters("The restore helper's signing profile must grant SideKick's existing shared backup group. Use the same signing team. The backup and installed app have not been changed.")
+                 throw OperationError.invalidParameters("The restore helper's signing profile must grant SideDock's existing shared backup group. Use the same signing team. The backup and installed app have not been changed.")
 @@ -256,24 +257,42 @@ final class ResignAppOperation: BasePipelineOperation<InstallAppOperationContext
              requiredAppGroups[app.bundleIdentifier] = [expected]
          }
@@ -91,19 +91,19 @@ index c5c4b55e..8de4c9de 100644
              }
 -            guard !backup.isEmpty, backup.allSatisfy({ grants.contains($0) }) else {
 +            if !backup.isEmpty, backup.allSatisfy({ grants.contains($0) }) {
-+                // Optional: lets SideKick list LiveContainer's shared apps. Never required.
++                // Optional: lets SideDock list LiveContainer's shared apps. Never required.
 +                let required = backup + grants.filter { $0.hasPrefix(Bundle.liveContainerAppGroupID + ".") && !backup.contains($0) }
 +                // Older retained sources can lack the request even when the live app has it.
 +                // Pass only the exact manager bundle's profile-authorized backup groups.
 +                requiredAppGroups[app.bundleIdentifier] = required
 +            } else if self.context.overrideSigningCertificate != nil {
-+                // Imported certificate with a profile that has no App Groups. SideKick warns the
++                // Imported certificate with a profile that has no App Groups. SideDock warns the
 +                // user before this re-sign; shared storage features stop working. Needs device testing.
-+                self.debugLog("[ResignAppOperation] Imported profile grants no backup App Group; signing SideKick without shared storage.")
++                self.debugLog("[ResignAppOperation] Imported profile grants no backup App Group; signing SideDock without shared storage.")
 +            } else {
-                 throw OperationError.invalidParameters("The signing profile does not grant SideKick's shared backup group. Use the same signing team and a profile with App Groups enabled. The installed app has not been replaced.")
+                 throw OperationError.invalidParameters("The signing profile does not grant SideDock's shared backup group. Use the same signing team and a profile with App Groups enabled. The installed app has not been replaced.")
              }
--            // Optional: lets SideKick list LiveContainer's shared apps. Never required.
+-            // Optional: lets SideDock list LiveContainer's shared apps. Never required.
 -            let required = backup + grants.filter { $0.hasPrefix(Bundle.liveContainerAppGroupID + ".") && !backup.contains($0) }
 -            // Older retained sources can lack the request even when the live app has it.
 -            // Pass only the exact manager bundle's profile-authorized backup groups.

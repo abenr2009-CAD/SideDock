@@ -1,4 +1,4 @@
-"""Generate SideKick's accent-matched alternate app icons.
+"""Generate SideDock's accent-matched alternate app icons.
 
 Each variant recolours the primary icon so its average hue is the variant's hue.
 The gradient's hue spread is narrowed, so a red variant reads as red rather than
@@ -8,7 +8,7 @@ no saturation. Run from the repository root after changing the primary icon:
     python scripts/generate-tinted-icons.py
 
 Requires Pillow and NumPy. The output is committed, so CI does not run this.
-Keep the constants in sync with SideKick/Services/AppIconVariant.swift.
+Keep the constants in sync with SideDock/Services/AppIconVariant.swift.
 """
 from __future__ import annotations
 
@@ -20,12 +20,12 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-CATALOG = ROOT / "SideKick" / "Assets.xcassets"
-SOURCE = CATALOG / "AppIcon.appiconset" / "SideKickIcon-1024.png"
+CATALOG = ROOT / "SideDock" / "Assets.xcassets"
+SOURCE = CATALOG / "AppIcon.appiconset" / "SideDockIcon-1024.png"
 STEP = 15                     # degrees between variant hues
 PRIMARY_RANGE = (160, 200)    # accent hues the original teal icon already matches
 SPREAD = 0.5                  # keep half of the original gradient's hue range
-PREVIEW_SIZE = 300            # sharp enough for SideKick's hero icon at 3x
+PREVIEW_SIZE = 300            # sharp enough for SideDock's hero icon at 3x
 
 
 def variant_hues() -> list[int]:

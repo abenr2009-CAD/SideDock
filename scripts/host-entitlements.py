@@ -6,25 +6,25 @@ import subprocess
 import tempfile
 
 GROUP_KEY = 'com.apple.security.application-groups'
-# SideKick connects through the LocalDevVPN app and never requests VPN permissions itself.
+# SideDock connects through the LocalDevVPN app and never requests VPN permissions itself.
 VPN_KEYS = ('com.apple.developer.networking.networkextension', 'com.apple.developer.networking.vpn.api')
-# SideKick's own group first, then LiveContainer's shared-apps group (read only).
-GROUPS = ['group.com.sidekick.app', 'group.com.SideStore.SideStore']
+# SideDock's own group first, then LiveContainer's shared-apps group (read only).
+GROUPS = ['group.com.sidedock.app', 'group.com.SideStore.SideStore']
 
 
 def requests(configured: dict) -> dict:
     result = dict(configured)
     if result.get(GROUP_KEY) != GROUPS:
-        raise ValueError('SideKick must request its App Groups before packaging')
+        raise ValueError('SideDock must request its App Groups before packaging')
     for key in VPN_KEYS:
         if key in result:
-            raise ValueError(f'SideKick must not request {key}; it uses LocalDevVPN')
+            raise ValueError(f'SideDock must not request {key}; it uses LocalDevVPN')
     return result
 
 
 def verify(ipa: Path, expected: dict) -> None:
     # Inspect the archive users download, rather than trusting the signing input.
-    with tempfile.TemporaryDirectory(prefix='sidekick-host-check-') as directory:
+    with tempfile.TemporaryDirectory(prefix='sidedock-host-check-') as directory:
         unpacked = Path(directory)
         subprocess.run(['ditto', '-x', '-k', str(ipa), str(unpacked)], check=True)
         apps = list((unpacked / 'Payload').glob('*.app'))

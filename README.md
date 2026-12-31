@@ -16,6 +16,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 - Its own name, app ID (`com.sidedock.app`), link scheme (`sidedock://`) and icon, so both can be installed at once.
 - Teal and silver colours.
+- Apple sign-in includes the fix proposed in [SideSign pull request 17](https://github.com/SideStore/SideSign/pull/17), for error -20970. It is unofficial and identifies the app to Apple as Xcode.
 - It works with WireGuard, because LocalDevVPN is no longer on the App Store.
 - It looks for its own updates, and its list of Anisette servers, in this repository.
 - Pushing a version tag publishes a release automatically.
@@ -45,7 +46,7 @@ To release a new version:
 
 1. Change `MARKETING_VERSION` in `scripts/integrate-sidedock.py`, and the matching check in `Tests/ReleaseManifest/test_integration_patches.py`.
 2. Commit and push.
-3. Tag it, for example `git tag v1.0.2`, then `git push origin v1.0.2`.
+3. Tag it, for example `git tag v1.0.3`, then `git push origin v1.0.3`.
 
 ## Where things are
 

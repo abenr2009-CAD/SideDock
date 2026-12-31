@@ -78,6 +78,17 @@ class AuthCompatibilityPatchTests(unittest.TestCase):
             self.assertNotIn('jsonPayload: String(data:', remote)
             self.assertIn('cpd["X-Apple-I-MD"] = data.oneTimePassword', auth)
             self.assertIn('clientDictionary["X-Apple-I-MD"] = anisetteData.oneTimePassword', auth)
+            identity = ROOT / 'patches/sidesign-app-identity.patch'
+            applied = subprocess.run(['git', '-C', str(target), 'apply', str(identity)], capture_output=True, text=True)
+            self.assertEqual(applied.returncode, 0, applied.stderr)
+            auth = (target / 'Sources/DeveloperPortal/Authentication.swift').read_text()
+            manager = (target / 'Sources/Anisette/AnisetteDataManager.swift').read_text()
+            # The signed-in dictionary, the sign-in request and the two-factor request all name the app.
+            self.assertEqual(auth.count('"X-Apple-Client-App-Name": Constants.Anisette.clientAppName'), 3)
+            self.assertEqual(auth.count('"X-Apple-I-Client-Bundle-Id": Constants.Anisette.clientBundleID'), 3)
+            self.assertIn('"capp": Constants.Anisette.clientAppName', auth)
+            self.assertIn('headers: requestHeaders', manager)
+            self.assertIn('AuthCompatibility.withProvisioningRecovery', manager)
             if shutil.which('swiftc'):
                 # Compile the response gate extracted from the patched production method.
                 # Stub only its error types and logging; the branch and error dispatch are real.

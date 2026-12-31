@@ -3,7 +3,7 @@
 # version is not authoritative. Use .github/workflows/ios-build.yml: CI applies
 # the SideStore integration patches and edits, then builds the SideStore
 # scheme from Vendor/SideStore/AltStore.xcodeproj. The integration script stamps
-# marketing version 1.0.1; CI sets CURRENT_PROJECT_VERSION from the run number.
+# marketing version 1.0.2; CI sets CURRENT_PROJECT_VERSION from the run number.
 # Product startup belongs to the patched SideStore SceneDelegate/AppDelegate.
 name: SideDock
 options:
@@ -14,7 +14,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.0.1"
+    MARKETING_VERSION: "1.0.2"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
 packages:

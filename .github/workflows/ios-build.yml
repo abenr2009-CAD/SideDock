@@ -70,6 +70,7 @@ jobs:
       - name: Apply Apple authentication compatibility after audited SideSign fixes
         run: |
           git -C Vendor/SideStore/Dependencies/SideSign apply ../../../../patches/sidesign-auth-compatibility.patch
+          git -C Vendor/SideStore/Dependencies/SideSign apply ../../../../patches/sidesign-app-identity.patch
           git -C Vendor/SideStore apply ../../patches/sidestore-anisette-recovery.patch
           git -C Vendor/SideStore apply ../../patches/sidestore-diagnostics.patch
           git -C Vendor/SideStore apply ../../patches/sidestore-health-check.patch

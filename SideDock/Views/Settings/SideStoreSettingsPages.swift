@@ -112,7 +112,7 @@ struct RefreshSettingsView: View {
             } header: {
                 Text("Daily Automation")
             } footer: {
-                Text("Optional. After you add it, the shortcut’s SideDock step shows as not found. That’s expected; step 2 shows how to replace it.")
+                Text("Optional. After you add it, the shortcut’s “Refresh SideKick Apps” step shows as not found. That’s expected; step 2 shows how to replace it.")
             }
         }
         .navigationTitle("App Refresh")

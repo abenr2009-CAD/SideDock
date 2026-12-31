@@ -378,7 +378,7 @@ struct RequiredSetupView: View {
         onboardingPage(
             symbol: "clock.arrow.circlepath",
             title: "Refresh every day",
-            message: "Optional. A shortcut can refresh your apps on a schedule. Its SideDock step shows as not found when you add it; that’s expected and takes a minute to fix."
+            message: "Optional. A shortcut can refresh your apps on a schedule. Its “Refresh SideKick Apps” step shows as not found when you add it; that’s expected and takes a minute to fix."
         ) {
             Link(destination: RefreshShortcut.downloadURL) {
                 Label("Get the Shortcut", systemImage: "1.circle")

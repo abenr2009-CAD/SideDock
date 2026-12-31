@@ -1,15 +1,16 @@
 import SwiftUI
 import UIKit
 
-/// The shared iCloud shortcut runs: Connect LocalDevVPN → Wait 1 second → Refresh SideDock Apps →
+/// SideKick's shared iCloud shortcut runs: Connect LocalDevVPN → Wait 1 second → Refresh SideKick Apps →
 /// Disconnect LocalDevVPN. SideDock is re-signed per user, so its bundle ID differs from the one
 /// the shortcut was made with and the SideDock step always arrives as "not found". These views
 /// expect that and walk the user through swapping in this install's own action.
 enum RefreshShortcut {
     static let downloadURL = URL(string: "https://www.icloud.com/shortcuts/2af57f665d434568a589f1e9b7d7f4d1")!
     static let shortcutsURL = URL(string: "shortcuts://")!
-    /// Name of the downloaded shortcut, used to run it for the test.
-    static let name = "Refresh SideDock Apps"
+    /// Name of the downloaded shortcut, used to run it for the test. It is shared by SideKick,
+    /// which SideDock is based on, so it must keep that name.
+    static let name = "Refresh SideKick Apps"
     static var runURL: URL? {
         var components = URLComponents(string: "shortcuts://run-shortcut")
         components?.queryItems = [URLQueryItem(name: "name", value: name)]
@@ -25,7 +26,7 @@ struct ShortcutRepairGuideView: View {
     var body: some View {
         List {
             Section {
-                Text("After you add the shortcut, its SideDock step shows as not found. That’s expected: your copy of SideDock is signed differently from the one that made the shortcut. Replace that one step and the rest keeps working.")
+                Text("This shortcut was made for SideKick, which SideDock is based on, so its “Refresh SideKick Apps” step shows as not found. Replace that one step with SideDock’s and the rest keeps working. Keep the shortcut’s name so the test button can find it.")
                     .font(.subheadline)
             }
 
@@ -44,7 +45,7 @@ struct ShortcutRepairGuideView: View {
             }
 
             Section {
-                Label("Open the shortcut in Shortcuts and find the “Refresh SideDock Apps” step.", systemImage: "1.circle")
+                Label("Open the shortcut in Shortcuts and find the “Refresh SideKick Apps” step.", systemImage: "1.circle")
                 Label("Tap ⓧ on that step to delete it.", systemImage: "2.circle")
                 Label("Tap Search at the bottom, type “Refresh SideDock Apps” and choose SideDock’s action.", systemImage: "3.circle")
                 Label("Drag it between “Wait” and “Disconnect”, then tap Done (or ‹ Back) to save.", systemImage: "4.circle")
@@ -98,9 +99,9 @@ struct ShortcutMockCard: View {
                                 accessibility: "Refresh SideDock Apps. Fixed: uses this copy of SideDock.")
             } else {
                 ShortcutMockRow(symbol: "exclamationmark.triangle.fill", tint: .orange,
-                                parts: [.text("Refresh SideDock Apps")],
+                                parts: [.text("Refresh SideKick Apps")],
                                 isBroken: true,
-                                accessibility: "Refresh SideDock Apps. Broken: app not found. Replace this step.")
+                                accessibility: "Refresh SideKick Apps. Broken: app not found. Replace this step.")
             }
             ShortcutMockRow(symbol: "network.badge.shield.half.filled", tint: .blue,
                             parts: [.token("Disconnect"), .text("from"), .token("LocalDevVPN")],

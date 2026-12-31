@@ -63,3 +63,12 @@ For local work, clone with `git clone --recurse-submodules`. After changing the 
 ## Licence
 
 SideStore and minimuxer are licensed under the [GNU AGPL v3](LICENSE), so SideDock is distributed under the same terms. Anyone given a build must also be able to get its source code.
+
+## Refresh automatically
+
+iOS doesn't let an app create an automation for you, so this is set up once on the iPhone.
+
+1. In SideDock, open **Settings > App Refresh** and add the shortcut. It is SideKick's, so it is named **Refresh SideKick Apps**. Keep that name.
+2. Follow **Fix the SideDock Step** to swap its one missing step for SideDock's own.
+3. Tap **Run Shortcut to Test**.
+4. In Apple's Shortcuts app, open **Automation**, add a **Time of Day** automation that repeats **Daily**, choose **Run Immediately**, and select the shortcut.
